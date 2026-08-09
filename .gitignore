@@ -1,0 +1,23 @@
+# Local overrides and anything that might carry a credential
+.env
+*.local
+*.local.json
+*.secret
+provision.local.sh
+
+# Raw Grafana exports, before they are cleaned and formatted
+raw-export*.json
+*-export.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

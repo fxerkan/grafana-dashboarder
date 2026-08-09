@@ -1,0 +1,50 @@
+{
+  "slug": "pironman-5",
+  "name": "Pironman 5",
+  "summary": "Temperature, fan, CPU, memory, network and storage panels for the SunFounder Pironman 5 case, plus REST-API control of OLED / RGB / fan settings.",
+  "hardware": ["SunFounder Pironman 5", "Raspberry Pi 5"],
+  "tags": ["pironman", "sunfounder", "raspberry-pi", "influxdb"],
+  "external": {
+    "repository": "https://github.com/fxerkan/pironman_grafana_dashboard",
+    "reason": "Maintained in its own repository; this folder links to it rather than duplicating the JSON so there is a single source of truth."
+  },
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [
+    {
+      "id": "volkovlabs-variable-panel",
+      "name": "Business Variable",
+      "requiredBy": ["business"]
+    }
+  ],
+  "datasources": [
+    {
+      "uid": "pironman_influxdb",
+      "name": "pironman_influxdb",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "pironman5",
+      "measurement": "history",
+      "producedBy": "SunFounder pm_dashboard"
+    }
+  ],
+  "variants": [
+    {
+      "id": "simple",
+      "title": "Pironman 5 Dashboard (Simple)",
+      "audience": "beginner - read-only sensor readings",
+      "url": "https://github.com/fxerkan/pironman_grafana_dashboard/blob/main/Pironman%205%20Dashboard%20(Simple).json"
+    },
+    {
+      "id": "advanced",
+      "title": "Pironman 5 Dashboard (Advanced)",
+      "audience": "power user - adds variables, REST-API controls and a log panel",
+      "url": "https://github.com/fxerkan/pironman_grafana_dashboard/blob/main/Pironman%205%20Dashboard%20(Advanced).json"
+    },
+    {
+      "id": "business",
+      "title": "Pironman 5 Dashboard (Business)",
+      "audience": "touch / mobile - Advanced plus Business Variable sliders and dropdowns",
+      "url": "https://github.com/fxerkan/pironman_grafana_dashboard/blob/main/Pironman%205%20Dashboard%20(Business).json"
+    }
+  ]
+}

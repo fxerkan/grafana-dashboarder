@@ -1,0 +1,52 @@
+{
+  "slug": "anker-solix-c300x",
+  "name": "Anker Solix C300X",
+  "summary": "State of charge, power flow, input/output ports, temperature and runtime for an Anker Solix C300X portable power station, sourced from Home Assistant.",
+  "hardware": ["Anker Solix C300X", "Anker Solix C300 (partial)"],
+  "tags": ["anker", "solix", "power-station", "battery", "home-assistant", "influxdb"],
+  "folderUid": "gd-power-monitoring",
+  "folderTitle": "Power Monitoring",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "sensor.solix_c300x_*",
+      "producedBy": "Home Assistant InfluxDB integration + anker-solix HACS integration"
+    },
+    {
+      "uid": "rpi-power-influx",
+      "name": "InfluxDB - rpi_power",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "rpi_power",
+      "measurement": "rpi_power",
+      "optional": true,
+      "usedBy": "the optional 'Raspberry Pi powered by the station' row",
+      "producedBy": "../raspberry-pi-5-power/collector/rpi_power_collector.py"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Anker Solix C300X - Power Station",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "anker-c300x"
+    }
+  ],
+  "alerts": {
+    "file": "alerts.json",
+    "intervalSeconds": 60,
+    "rules": [
+      "Battery below 50% (warning)",
+      "Battery below 20% (critical)",
+      "Temperature high (warning)",
+      "Temperature critical"
+    ]
+  }
+}

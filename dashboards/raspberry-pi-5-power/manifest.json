@@ -1,0 +1,37 @@
+{
+  "slug": "raspberry-pi-5-power",
+  "name": "Raspberry Pi 5 Power",
+  "summary": "Per-rail power draw, energy use, cost projection and throttling health for a Raspberry Pi 5, read straight from the on-board PMIC.",
+  "hardware": ["Raspberry Pi 5"],
+  "tags": ["raspberry-pi", "power", "energy", "influxdb"],
+  "folderUid": "gd-power-monitoring",
+  "folderTitle": "Power Monitoring",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "rpi-power-influx",
+      "name": "InfluxDB - rpi_power",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "rpi_power",
+      "measurement": "rpi_power",
+      "producedBy": "collector/rpi_power_collector.py"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Raspberry Pi 5 - Power Consumption",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "rpi5-power"
+    }
+  ],
+  "collector": {
+    "path": "collector/rpi_power_collector.py",
+    "service": "collector/rpi-power-collector.service",
+    "runsOn": "the Raspberry Pi being measured",
+    "requires": ["vcgencmd", "python3 >= 3.9", "InfluxDB 1.x"]
+  }
+}

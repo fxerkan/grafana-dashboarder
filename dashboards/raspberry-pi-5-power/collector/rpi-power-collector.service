@@ -1,0 +1,22 @@
+[Unit]
+Description=Raspberry Pi 5 power consumption collector (PMIC -> InfluxDB)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# vcgencmd needs access to /dev/vcio; the video group is enough, root is not required.
+User=pi
+SupplementaryGroups=video
+Environment=INFLUX_URL=http://127.0.0.1:8086
+Environment=INFLUX_DB=rpi_power
+Environment=INTERVAL=10
+Environment=HTTP_PORT=9101
+ExecStart=/usr/bin/python3 /opt/rpi-power/rpi_power_collector.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

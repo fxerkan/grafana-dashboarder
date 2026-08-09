@@ -1,0 +1,41 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate dashboard folders
+        run: python3 scripts/validate.py
+
+      # Grafana exports JSON as one long line, which makes diffs unreadable.
+      # Hand-written manifests are exempt: inline arrays are more readable there.
+      - name: Check dashboard/alert JSON formatting
+        run: |
+          status=0
+          while IFS= read -r f; do
+            if ! diff -q <(python3 -m json.tool --indent 2 "$f") "$f" >/dev/null 2>&1; then
+              echo "::error file=$f::not formatted - run: python3 -m json.tool --indent 2 $f"
+              status=1
+            fi
+          done < <(find dashboards -name '*.json' ! -name 'manifest.json')
+          exit $status
+
+      - name: Shell syntax check
+        run: bash -n scripts/provision.sh
+
+      - name: Python syntax check
+        run: |
+          python3 -m py_compile scripts/validate.py scripts/retarget-datasource.py \
+            dashboards/raspberry-pi-5-power/collector/rpi_power_collector.py

@@ -1,0 +1,432 @@
+[
+  {
+    "uid": "anker-soc-low-50",
+    "title": "Power Station battery below 50%",
+    "folderUID": "gd-power-monitoring",
+    "ruleGroup": "Powerstation",
+    "condition": "C",
+    "for": "5m",
+    "noDataState": "OK",
+    "execErrState": "Error",
+    "labels": {
+      "severity": "warning",
+      "device": "solix_c300x"
+    },
+    "annotations": {
+      "summary": "Anker Solix C300X charge level dropped below 50%",
+      "description": "State of charge is {{ $values.B.Value }}%. Consider plugging the power station back into the grid.",
+      "__dashboardUid__": "anker-c300x",
+      "__panelId__": "1"
+    },
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 86400,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_state_of_charge\" WHERE $timeFilter",
+          "intervalMs": 60000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "refId": "B",
+          "type": "reduce",
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          },
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "refId": "C",
+          "type": "threshold",
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "conditions": [
+            {
+              "evaluator": {
+                "type": "within_range",
+                "params": [
+                  20,
+                  50
+                ]
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last",
+                "params": []
+              },
+              "type": "query"
+            }
+          ],
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      }
+    ]
+  },
+  {
+    "uid": "anker-soc-low-20",
+    "title": "Power Station battery below 20%",
+    "folderUID": "gd-power-monitoring",
+    "ruleGroup": "Powerstation",
+    "condition": "C",
+    "for": "5m",
+    "noDataState": "OK",
+    "execErrState": "Error",
+    "labels": {
+      "severity": "critical",
+      "device": "solix_c300x"
+    },
+    "annotations": {
+      "summary": "Anker Solix C300X charge level is critically low (below 20%)",
+      "description": "State of charge is {{ $values.B.Value }}%. Connected loads, including the Raspberry Pi, will shut down soon.",
+      "__dashboardUid__": "anker-c300x",
+      "__panelId__": "1"
+    },
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 86400,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_state_of_charge\" WHERE $timeFilter",
+          "intervalMs": 60000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "refId": "B",
+          "type": "reduce",
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          },
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "refId": "C",
+          "type": "threshold",
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "conditions": [
+            {
+              "evaluator": {
+                "type": "lt",
+                "params": [
+                  20
+                ]
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last",
+                "params": []
+              },
+              "type": "query"
+            }
+          ],
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      }
+    ]
+  },
+  {
+    "uid": "anker-temp-high",
+    "title": "Power Station temperature high",
+    "folderUID": "gd-power-monitoring",
+    "ruleGroup": "Powerstation",
+    "condition": "C",
+    "for": "10m",
+    "noDataState": "OK",
+    "execErrState": "Error",
+    "labels": {
+      "severity": "warning",
+      "device": "solix_c300x"
+    },
+    "annotations": {
+      "summary": "Anker Solix C300X is running warm (above 45 C)",
+      "description": "Battery temperature is {{ $values.B.Value }} C. Check ventilation around the unit.",
+      "__dashboardUid__": "anker-c300x",
+      "__panelId__": "9"
+    },
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 86400,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_temperature\" WHERE $timeFilter",
+          "intervalMs": 60000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "refId": "B",
+          "type": "reduce",
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          },
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "refId": "C",
+          "type": "threshold",
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "conditions": [
+            {
+              "evaluator": {
+                "type": "within_range",
+                "params": [
+                  45,
+                  55
+                ]
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last",
+                "params": []
+              },
+              "type": "query"
+            }
+          ],
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      }
+    ]
+  },
+  {
+    "uid": "anker-temp-critical",
+    "title": "Power Station temperature critical",
+    "folderUID": "gd-power-monitoring",
+    "ruleGroup": "Powerstation",
+    "condition": "C",
+    "for": "5m",
+    "noDataState": "OK",
+    "execErrState": "Error",
+    "labels": {
+      "severity": "critical",
+      "device": "solix_c300x"
+    },
+    "annotations": {
+      "summary": "Anker Solix C300X temperature is critical (above 55 C)",
+      "description": "Battery temperature is {{ $values.B.Value }} C. Reduce the load or disconnect the unit.",
+      "__dashboardUid__": "anker-c300x",
+      "__panelId__": "9"
+    },
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 86400,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_temperature\" WHERE $timeFilter",
+          "intervalMs": 60000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "refId": "B",
+          "type": "reduce",
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "reducer": "last",
+          "settings": {
+            "mode": "dropNN"
+          },
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "refId": "C",
+          "type": "threshold",
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "conditions": [
+            {
+              "evaluator": {
+                "type": "gt",
+                "params": [
+                  55
+                ]
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "C"
+                ]
+              },
+              "reducer": {
+                "type": "last",
+                "params": []
+              },
+              "type": "query"
+            }
+          ],
+          "intervalMs": 1000,
+          "maxDataPoints": 43200
+        }
+      }
+    ]
+  }
+]
