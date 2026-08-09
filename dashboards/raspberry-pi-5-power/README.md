@@ -1,5 +1,7 @@
 # Raspberry Pi 5 Power
 
+![Raspberry Pi 5 Power dashboard](assets/dashboard.png)
+
 Real power consumption of a Raspberry Pi 5, measured on the board itself. The Pi 5's PMIC exposes
 the current and voltage of every internal power rail through `vcgencmd pmic_read_adc`; the bundled
 collector turns that into watts per rail, per component group and in total, and writes it to
@@ -22,7 +24,7 @@ No smart plug, no inline USB meter, no extra hardware.
 | Current Total Power | Live board draw, as a gauge |
 | Average / Peak / Minimum | Power over the selected range |
 | Energy Used | Wh consumed over the selected range |
-| Cost Projection | Extrapolated daily / monthly cost — **set your tariff**, see below |
+| Cost Projection | Extrapolated daily / monthly / yearly cost — **set your tariff**, see below |
 | Supply Health | Undervoltage, frequency capping and throttling, now and since boot |
 | Power Consumption | Total draw over time |
 | Power per Rail | Watts on each individual PMIC rail |
@@ -34,10 +36,14 @@ No smart plug, no inline USB meter, no extra hardware.
 ### What the numbers do and do not include
 
 The PMIC measures **only the rails on the board**. Power drawn by USB devices, by an NVMe drive on
-an M.2 HAT, by fans and HATs, and the losses in the 5V regulator itself are **not** in this total.
-Real consumption at the wall is typically **1.2–1.4×** what this dashboard shows. That is a
-limitation of the measurement point, not of the dashboard — treat these figures as an accurate view
-of the SoC and board, and a lower bound on the whole system.
+an M.2 HAT, by fans and HATs, and the losses in the 5V regulator itself are **not** in the measured
+total. Real consumption at the wall is typically **1.2–1.4×** the on-board figure.
+
+The dashboard handles this explicitly: the **Wall factor** variable (default `1.30`) produces the
+"Wall consumption (est.)" series and drives the cost projection, so panels show both the *measured*
+on-board power and an *estimated* wall figure side by side. Treat the on-board number as accurate
+and the wall number as an estimate whose quality depends on you setting that factor sensibly for
+your hardware.
 
 ## Install
 
@@ -96,9 +102,16 @@ Or import `dashboard.json` through the Grafana UI and map the datasource by hand
 
 ## Set your electricity tariff
 
-The **Cost Projection** panel ships with a placeholder rate. Open the panel, edit the query's
-multiplier and set it to your own price per kWh, in your own currency, then set the panel's unit to
-match. It is a single number in one panel — everything else is currency-agnostic.
+Two textbox variables at the top of the dashboard control the cost and wall-power estimates — no
+panel editing required:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| **Electricity tariff (TRY/kWh)** | `3.0` | Your price per kWh. Change the value for your own tariff; the label mentions TRY but the arithmetic is currency-agnostic — edit the panel unit if you want a different symbol. |
+| **Wall factor (adapter + peripherals)** | `1.30` | Multiplier applied to on-board watts to estimate consumption at the wall, covering PSU losses, USB devices and NVMe. Raise it if you run a power-hungry HAT or SSD, lower it for a bare board. |
+
+Both feed the **Cost Projection** panel and the "Wall consumption (est.)" series. Set them once and
+save the dashboard to make your values the default.
 
 ## Bonus: Home Assistant sensors
 

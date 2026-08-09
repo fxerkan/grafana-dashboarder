@@ -1,5 +1,7 @@
 # Pironman 5
 
+![Pironman 5 Business dashboard](https://raw.githubusercontent.com/fxerkan/pironman_grafana_dashboard/main/assets/business_variables.png)
+
 > **This dashboard lives in its own repository:**
 > ### → [github.com/fxerkan/pironman_grafana_dashboard](https://github.com/fxerkan/pironman_grafana_dashboard)
 
@@ -27,6 +29,14 @@ and a working option when `pm_dashboard_www` starts returning empty panels or 40
 | **Simple** | Just the sensor readings — temperature, fan, CPU, memory, network, storage. Nothing to configure. | [JSON](https://github.com/fxerkan/pironman_grafana_dashboard/blob/main/Pironman%205%20Dashboard%20(Simple).json) |
 | **Advanced** | Everything in Simple, plus variables, a log panel, and **control** of the Pironman itself over its REST API — OLED on/off, sleep timeout and rotation, RGB style/speed/brightness/colour, fan mode. | [JSON](https://github.com/fxerkan/pironman_grafana_dashboard/blob/main/Pironman%205%20Dashboard%20(Advanced).json) |
 | **Business** | Advanced, with the [Business Variable](https://grafana.com/grafana/plugins/volkovlabs-variable-panel/) panel plugin replacing the variable bar with sliders and dropdowns. The friendliest of the three on a phone or tablet. | [JSON](https://github.com/fxerkan/pironman_grafana_dashboard/blob/main/Pironman%205%20Dashboard%20(Business).json) |
+
+**Simple**
+
+![Pironman 5 Simple dashboard](https://raw.githubusercontent.com/fxerkan/pironman_grafana_dashboard/main/assets/simple.png)
+
+**Advanced**
+
+![Pironman 5 Advanced dashboard](https://raw.githubusercontent.com/fxerkan/pironman_grafana_dashboard/main/assets/advanced.png)
 
 This Simple / Advanced / Business split is where the
 [variant convention](../../docs/conventions.md) used across Grafana Dashboarder comes from.

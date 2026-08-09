@@ -1,5 +1,7 @@
 # Anker Solix C300X
 
+![Anker Solix C300X dashboard](assets/dashboard.png)
+
 Full picture of an Anker Solix C300X portable power station: state of charge, what is flowing in,
 what is flowing out of each port, temperature, battery health and how long you have left. Data
 comes from Home Assistant, which stores the Solix sensors in InfluxDB.

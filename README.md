@@ -28,6 +28,20 @@ adding the fifth dashboard costs you the same five minutes as the first.
 Want to add yours? See [CONTRIBUTING.md](CONTRIBUTING.md) — the folder layout is fixed and CI
 checks it for you.
 
+### Raspberry Pi 5 Power
+
+[![Raspberry Pi 5 Power dashboard](assets/raspberry-pi-5-power.png)](dashboards/raspberry-pi-5-power)
+
+### Anker Solix C300X
+
+[![Anker Solix C300X dashboard](assets/anker-solix-c300x.png)](dashboards/anker-solix-c300x)
+
+### Pironman 5
+
+[![Pironman 5 Business dashboard](https://raw.githubusercontent.com/fxerkan/pironman_grafana_dashboard/main/assets/business_variables.png)](dashboards/pironman-5)
+
+*Screenshots are of live instances, not mockups.*
+
 ---
 
 ## Quick start
