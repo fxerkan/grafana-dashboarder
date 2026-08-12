@@ -29,8 +29,8 @@ The contract between a folder, the provisioning script and the catalog.
   "summary": "One sentence: what it shows and where the data comes from.",
   "hardware": ["Anker Solix C300X"],     // models known to work
   "tags": ["anker", "battery"],
-  "folderUid": "gd-power-monitoring",    // Grafana folder to import into
-  "folderTitle": "Power Monitoring",
+  "folderUid": "gd-anker",               // Grafana folder to import into
+  "folderTitle": "Anker",
   "grafanaMinVersion": "10.0.0",
   "plugins": [],                         // Grafana plugins that must be installed
   "datasources": [                       // every UID the JSON references
@@ -127,6 +127,18 @@ with its own dashboard UID.
   hardcoding a receiver makes the whole file fail to import if that contact point does not exist,
   and a fresh Grafana has none. `provision.sh` can pin one with `GRAFANA_ALERT_RECEIVER`.
 
+## Grafana folders
+
+**Group by who made the thing, not by what the dashboard measures.** The folder name is the
+vendor, product family or application — `Anker`, `RaspberryPi`, `Synology` — so that someone
+who owns the hardware finds its dashboard by looking for the name on the box. Theme folders
+like `Power Monitoring` seem tidy until a vendor's dashboards are scattered across three of
+them and none of the names are the one the reader had in mind.
+
+A folder holds every dashboard for that vendor, so a second Anker device joins `Anker` rather
+than starting a folder of its own. `folderUid` is `gd-` plus the folder title, lowercased and
+hyphenated; `folderTitle` is what the reader sees.
+
 ## Naming
 
 | Thing | Convention | Example |
@@ -134,7 +146,7 @@ with its own dashboard UID.
 | Folder / slug | lowercase, hyphenated, hardware name | `raspberry-pi-5-power` |
 | Dashboard UID | short, hyphenated, stable | `rpi5-power` |
 | Datasource UID | `<domain>-influx` | `ha-influx` |
-| Grafana folder UID | `gd-<theme>` | `gd-power-monitoring` |
+| Grafana folder UID | `gd-<vendor>`, see below | `gd-anker` |
 | Alert rule UID | `<device>-<condition>` | `anker-temp-critical` |
 | Measurement | whatever the producer writes | `rpi_power` |
 

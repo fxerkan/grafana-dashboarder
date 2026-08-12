@@ -2,7 +2,7 @@
   {
     "uid": "anker-soc-low-50",
     "title": "Power Station battery below 50%",
-    "folderUID": "gd-power-monitoring",
+    "folderUID": "gd-anker",
     "ruleGroup": "Powerstation",
     "condition": "C",
     "for": "5m",
@@ -16,7 +16,7 @@
       "summary": "Anker Solix C300X charge level dropped below 50%",
       "description": "State of charge is {{ $values.B.Value }}%. Consider plugging the power station back into the grid.",
       "__dashboardUid__": "anker-c300x",
-      "__panelId__": "1"
+      "__panelId__": "14"
     },
     "data": [
       {
@@ -34,7 +34,7 @@
           },
           "rawQuery": true,
           "resultFormat": "time_series",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_state_of_charge\" WHERE $timeFilter",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_state_of_charge\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
           "intervalMs": 60000,
           "maxDataPoints": 43200
         }
@@ -110,7 +110,7 @@
   {
     "uid": "anker-soc-low-20",
     "title": "Power Station battery below 20%",
-    "folderUID": "gd-power-monitoring",
+    "folderUID": "gd-anker",
     "ruleGroup": "Powerstation",
     "condition": "C",
     "for": "5m",
@@ -124,7 +124,7 @@
       "summary": "Anker Solix C300X charge level is critically low (below 20%)",
       "description": "State of charge is {{ $values.B.Value }}%. Connected loads, including the Raspberry Pi, will shut down soon.",
       "__dashboardUid__": "anker-c300x",
-      "__panelId__": "1"
+      "__panelId__": "14"
     },
     "data": [
       {
@@ -142,7 +142,7 @@
           },
           "rawQuery": true,
           "resultFormat": "time_series",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_state_of_charge\" WHERE $timeFilter",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_state_of_charge\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
           "intervalMs": 60000,
           "maxDataPoints": 43200
         }
@@ -217,7 +217,7 @@
   {
     "uid": "anker-temp-high",
     "title": "Power Station temperature high",
-    "folderUID": "gd-power-monitoring",
+    "folderUID": "gd-anker",
     "ruleGroup": "Powerstation",
     "condition": "C",
     "for": "10m",
@@ -249,7 +249,7 @@
           },
           "rawQuery": true,
           "resultFormat": "time_series",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_temperature\" WHERE $timeFilter",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_temperature\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
           "intervalMs": 60000,
           "maxDataPoints": 43200
         }
@@ -325,7 +325,7 @@
   {
     "uid": "anker-temp-critical",
     "title": "Power Station temperature critical",
-    "folderUID": "gd-power-monitoring",
+    "folderUID": "gd-anker",
     "ruleGroup": "Powerstation",
     "condition": "C",
     "for": "5m",
@@ -357,7 +357,7 @@
           },
           "rawQuery": true,
           "resultFormat": "time_series",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_temperature\" WHERE $timeFilter",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_temperature\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
           "intervalMs": 60000,
           "maxDataPoints": 43200
         }

@@ -4,8 +4,8 @@
   "summary": "State of charge, power flow, input/output ports, temperature and runtime for an Anker Solix C300X portable power station, sourced from Home Assistant.",
   "hardware": ["Anker Solix C300X", "Anker Solix C300 (partial)"],
   "tags": ["anker", "solix", "power-station", "battery", "home-assistant", "influxdb"],
-  "folderUid": "gd-power-monitoring",
-  "folderTitle": "Power Monitoring",
+  "folderUid": "gd-anker",
+  "folderTitle": "Anker",
   "grafanaMinVersion": "10.0.0",
   "plugins": [],
   "datasources": [

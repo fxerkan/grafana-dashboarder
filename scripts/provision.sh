@@ -20,7 +20,23 @@
 #
 # Never hardcode credentials in this file - pass them in the environment:
 #   GRAFANA_URL=http://pi:3000 GRAFANA_AUTH=admin:'s3cr3t' scripts/provision.sh
+#
+# Or keep them in the gitignored _credentials/grafana.env, which this script
+# reads on startup - run scripts/grafana-token.sh once to create it.
 set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Local credential store, if the operator made one. It is gitignored - see
+# _credentials/README.md. Values already exported win over the file, so a
+# one-off GRAFANA_URL=... prefix still overrides it.
+CRED_FILE="${GRAFANA_ENV_FILE:-$REPO_ROOT/_credentials/grafana.env}"
+if [ -f "$CRED_FILE" ]; then
+  while IFS='=' read -r key value; do
+    case "$key" in ''|\#*) continue ;; esac
+    [ -z "${!key:-}" ] && export "$key=$value"
+  done <"$CRED_FILE"
+fi
 
 GRAFANA_URL="${GRAFANA_URL:-http://localhost:3000}"
 GRAFANA_AUTH="${GRAFANA_AUTH:-admin:admin}"
@@ -28,7 +44,6 @@ INFLUX_URL="${INFLUX_URL:-http://localhost:8086}"
 INFLUX_USER="${INFLUX_USER:-}"
 INFLUX_PASS="${INFLUX_PASS:-}"
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DASHBOARD_DIR="$REPO_ROOT/dashboards"
 
 # curl with whichever auth mechanism is configured

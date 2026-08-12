@@ -1,55 +1,47 @@
 {
-  "uid": "anker-c300x",
-  "title": "Anker Solix C300X - Power Station",
-  "description": "Anker Solix C300X charge level, input/output power, port status, temperature and the loads it feeds",
-  "tags": [
-    "anker",
-    "power",
-    "battery"
-  ],
-  "timezone": "Europe/Istanbul",
-  "editable": true,
-  "schemaVersion": 39,
-  "refresh": "30s",
-  "time": {
-    "from": "now-12h",
-    "to": "now"
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
   },
+  "description": "Anker Solix C300X charge level, input/output power, port status, temperature and the loads it feeds",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
   "panels": [
     {
-      "id": 1,
-      "type": "gauge",
-      "title": "State of Charge",
-      "gridPos": {
-        "h": 7,
-        "w": 4,
-        "x": 0,
-        "y": 0
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ha-influx"
       },
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_state_of_charge\" WHERE $timeFilter"
-        }
-      ],
+      "description": "Charge level of the pack. This reads the state-of-charge value directly: the station also publishes a state_of_health attribute, but it is a byte-for-byte copy of the charge level and tracks every discharge, so it carries no wear information and is not used here. Thresholds line up with the two charge alerts - warning under 50%, critical under 20%.",
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
           "decimals": 0,
-          "min": 0,
+          "mappings": [],
           "max": 100,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "red",
-                "value": null
+                "value": 0
               },
               {
                 "color": "orange",
@@ -64,61 +56,83 @@
                 "value": 60
               }
             ]
-          }
+          },
+          "unit": "percent"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "id": 14,
       "options": {
-        "showThresholdMarkers": true,
-        "text": {
-          "valueSize": 40
+        "displayMode": "lcd",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
         },
+        "maxVizHeight": 300,
+        "minVizHeight": 24,
+        "minVizWidth": 8,
+        "namePlacement": "auto",
+        "orientation": "vertical",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^Battery %$/",
           "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 44
+        },
+        "valueMode": "color"
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "query": "SELECT last(\"value\") AS \"Battery %\" FROM \"sensor.solix_c300x_state_of_charge\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "table"
         }
-      }
+      ],
+      "title": "Battery %",
+      "type": "bargauge"
     },
     {
-      "id": 11,
-      "type": "stat",
-      "title": "Temperature",
-      "description": "Live battery temperature with a trend sparkline over the selected range. Alerts fire above 45 C (warning) and above 55 C (critical).",
-      "gridPos": {
-        "h": 7,
-        "w": 4,
-        "x": 4,
-        "y": 0
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ha-influx"
       },
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Battery temperature",
-          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_temperature\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)"
-        }
-      ],
+      "description": "Live battery temperature with a trend sparkline over the selected range. Alerts fire above 45 C (warning) and above 55 C (critical).",
       "fieldConfig": {
         "defaults": {
-          "unit": "celsius",
-          "decimals": 0,
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 1,
+          "mappings": [],
+          "max": 100,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
+                "color": "blue",
+                "value": 0
+              },
+              {
                 "color": "green",
-                "value": null
+                "value": 10
               },
               {
                 "color": "#EAB839",
@@ -134,273 +148,122 @@
               }
             ]
           },
-          "custom": {
-            "fillOpacity": 25,
-            "lineWidth": 2
-          }
+          "unit": "celsius"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
+      "id": 11,
       "options": {
-        "orientation": "auto",
-        "textMode": "value",
         "colorMode": "value",
         "graphMode": "area",
         "justifyMode": "center",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 34
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "alias": "Battery temperature",
+          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_temperature\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
         }
-      }
+      ],
+      "title": "Temperature",
+      "type": "stat"
     },
     {
-      "id": 12,
-      "type": "stat",
-      "title": "Power Mode",
-      "description": "Derived from the battery status and the AC input. Bypass means the grid is feeding the load directly while the battery neither charges nor discharges.",
-      "gridPos": {
-        "h": 7,
-        "w": 5,
-        "x": 8,
-        "y": 0
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ha-influx"
       },
-      "targets": [
-        {
-          "refId": "A",
-          "hide": true,
-          "datasource": {
-            "type": "influxdb",
-            "uid": "ha-influx"
-          },
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "query": "SELECT last(\"status\") FROM \"sensor.solix_c300x_battery_status\" WHERE $timeFilter GROUP BY time(1m) fill(previous)"
-        },
-        {
-          "refId": "B",
-          "hide": true,
-          "datasource": {
-            "type": "influxdb",
-            "uid": "ha-influx"
-          },
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_ac_input_power_total\" WHERE $timeFilter GROUP BY time(1m) fill(previous)"
-        },
-        {
-          "refId": "C",
-          "hide": true,
-          "datasource": {
-            "type": "__expr__",
-            "uid": "__expr__"
-          },
-          "type": "reduce",
-          "reducer": "last",
-          "expression": "A",
-          "settings": {
-            "mode": "dropNN"
-          }
-        },
-        {
-          "refId": "D",
-          "hide": true,
-          "datasource": {
-            "type": "__expr__",
-            "uid": "__expr__"
-          },
-          "type": "reduce",
-          "reducer": "last",
-          "expression": "B",
-          "settings": {
-            "mode": "dropNN"
-          }
-        },
-        {
-          "refId": "E",
-          "datasource": {
-            "type": "__expr__",
-            "uid": "__expr__"
-          },
-          "type": "math",
-          "expression": "$C + ($D / 1000)"
-        }
-      ],
+      "description": "Derived from the battery status and the AC input. Bypass means the grid is feeding the load directly while the battery neither charges nor discharges.",
       "fieldConfig": {
         "defaults": {
-          "unit": "none",
-          "decimals": 0,
-          "mappings": [
-            {
-              "type": "range",
-              "options": {
-                "from": 2,
-                "to": 2.9999,
-                "result": {
-                  "text": "CHARGING",
-                  "color": "green",
-                  "index": 0
-                }
-              }
-            },
-            {
-              "type": "range",
-              "options": {
-                "from": 1,
-                "to": 1.9999,
-                "result": {
-                  "text": "DISCHARGING",
-                  "color": "orange",
-                  "index": 1
-                }
-              }
-            },
-            {
-              "type": "range",
-              "options": {
-                "from": 0.0005,
-                "to": 0.9999,
-                "result": {
-                  "text": "BYPASS",
-                  "color": "blue",
-                  "index": 2
-                }
-              }
-            },
-            {
-              "type": "range",
-              "options": {
-                "from": -1,
-                "to": 0.0005,
-                "result": {
-                  "text": "IDLE",
-                  "color": "text",
-                  "index": 3
-                }
-              }
-            },
-            {
-              "type": "range",
-              "options": {
-                "from": 3,
-                "to": 4,
-                "result": {
-                  "text": "UNKNOWN",
-                  "color": "text",
-                  "index": 4
-                }
-              }
-            }
-          ],
           "color": {
             "mode": "thresholds"
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "text",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "orientation": "auto",
-        "textMode": "value",
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "text": {
-          "valueSize": 44
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      }
-    },
-    {
-      "id": 2,
-      "type": "stat",
-      "title": "Battery",
-      "gridPos": {
-        "h": 7,
-        "w": 5,
-        "x": 13,
-        "y": 0
-      },
-      "datasource": {
-        "type": "influxdb",
-        "uid": "ha-influx"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Status",
-          "query": "SELECT last(\"state\") FROM \"sensor.solix_c300x_battery_status\" WHERE $timeFilter"
-        },
-        {
-          "refId": "B",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Stored energy",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_battery_energy\" WHERE $timeFilter"
-        },
-        {
-          "refId": "C",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Capacity",
-          "query": "SELECT last(\"value\") FROM \"number.solix_c300x_battery_capacity\" WHERE $timeFilter"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
+          "decimals": 0,
           "mappings": [
             {
-              "type": "value",
               "options": {
-                "charging": {
-                  "text": "Charging",
+                "from": 2,
+                "result": {
                   "color": "green",
-                  "index": 0
+                  "index": 0,
+                  "text": "CHARGING"
                 },
-                "discharging": {
-                  "text": "Discharging",
+                "to": 2.9999
+              },
+              "type": "range"
+            },
+            {
+              "options": {
+                "from": 1,
+                "result": {
                   "color": "orange",
-                  "index": 1
+                  "index": 1,
+                  "text": "DISCHARGING"
                 },
-                "full": {
-                  "text": "Full",
+                "to": 1.9999
+              },
+              "type": "range"
+            },
+            {
+              "options": {
+                "from": 0.0005,
+                "result": {
                   "color": "blue",
-                  "index": 2
+                  "index": 2,
+                  "text": "BYPASS"
                 },
-                "inactive": {
-                  "text": "Idle",
+                "to": 0.9999
+              },
+              "type": "range"
+            },
+            {
+              "options": {
+                "from": -1,
+                "result": {
                   "color": "text",
-                  "index": 3
+                  "index": 3,
+                  "text": "IDLE"
                 },
-                "unknown": {
-                  "text": "Unknown",
+                "to": 0.0005
+              },
+              "type": "range"
+            },
+            {
+              "options": {
+                "from": 3,
+                "result": {
                   "color": "text",
-                  "index": 4
-                }
-              }
+                  "index": 4,
+                  "text": "UNKNOWN"
+                },
+                "to": 4
+              },
+              "type": "range"
             }
           ],
           "thresholds": {
@@ -408,16 +271,163 @@
             "steps": [
               {
                 "color": "text",
-                "value": null
+                "value": 0
               }
             ]
-          }
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 8,
+        "y": 0
+      },
+      "id": 12,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "alias": "pm",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "hide": true,
+          "query": "SELECT last(\"status\") FROM \"sensor.solix_c300x_battery_status\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "pm",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "hide": true,
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_ac_input_power_total\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "hide": true,
+          "reducer": "last",
+          "refId": "C",
+          "settings": {
+            "mode": "dropNN"
+          },
+          "type": "reduce"
+        },
+        {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "hide": true,
+          "reducer": "last",
+          "refId": "D",
+          "settings": {
+            "mode": "dropNN"
+          },
+          "type": "reduce"
+        },
+        {
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "$C + ($D / 1000)",
+          "refId": "E",
+          "type": "math"
+        }
+      ],
+      "title": "Power Mode",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ha-influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "charging": {
+                  "color": "green",
+                  "index": 0,
+                  "text": "Charging"
+                },
+                "discharging": {
+                  "color": "orange",
+                  "index": 1,
+                  "text": "Discharging"
+                },
+                "full": {
+                  "color": "blue",
+                  "index": 2,
+                  "text": "Full"
+                },
+                "inactive": {
+                  "color": "text",
+                  "index": 3,
+                  "text": "Idle"
+                },
+                "unknown": {
+                  "color": "text",
+                  "index": 4,
+                  "text": "Unknown"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
         },
         "overrides": [
           {
             "matcher": {
               "id": "byRegexp",
-              "options": ".*(Stored energy|Capacity).*"
+              "options": ".*Stored energy.*"
             },
             "properties": [
               {
@@ -431,183 +441,268 @@
               {
                 "id": "mappings",
                 "value": []
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Capacity.*"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "watth"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": []
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "text",
+                  "mode": "fixed"
+                }
               }
             ]
           }
         ]
       },
+      "gridPos": {
+        "h": 7,
+        "w": 5,
+        "x": 14,
+        "y": 0
+      },
+      "id": 2,
       "options": {
-        "orientation": "vertical",
-        "textMode": "value_and_name",
         "colorMode": "value",
         "graphMode": "none",
-        "text": {
-          "valueSize": 26,
-          "titleSize": 13
-        },
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^(Status|Stored energy|Capacity)$/",
           "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 26
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "hide": true,
+          "query": "SELECT last(\"state\") AS \"Status\" FROM \"sensor.solix_c300x_battery_status\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "table"
+        },
+        {
+          "query": "SELECT last(\"value\") AS \"Stored energy\" FROM \"sensor.solix_c300x_battery_energy\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "table"
+        },
+        {
+          "query": "SELECT last(\"value\") AS \"Capacity\" FROM \"number.solix_c300x_battery_capacity\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "table"
         }
-      }
+      ],
+      "title": "Battery",
+      "type": "stat"
     },
     {
-      "id": 3,
-      "type": "stat",
-      "title": "Remaining Usage Time",
-      "description": "Estimate reported by the device. While charging it means time to full; while discharging, time until empty. Reads as a very large value when the load is near zero.",
-      "gridPos": {
-        "h": 7,
-        "w": 6,
-        "x": 18,
-        "y": 0
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ha-influx"
       },
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Remaining",
-          "query": "SELECT last(\"state\") FROM \"sensor.solix_c300x_remaining_time\" WHERE $timeFilter"
-        },
-        {
-          "refId": "B",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Direction",
-          "query": "SELECT last(\"state\") FROM \"sensor.solix_c300x_battery_status\" WHERE $timeFilter"
-        }
-      ],
       "fieldConfig": {
         "defaults": {
-          "unit": "none",
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "charging": {
-                  "text": "until full",
-                  "color": "green",
-                  "index": 0
-                },
-                "discharging": {
-                  "text": "until empty",
-                  "color": "orange",
-                  "index": 1
-                },
-                "full": {
-                  "text": "battery full",
-                  "color": "blue",
-                  "index": 2
-                },
-                "inactive": {
-                  "text": "idle - no load",
-                  "color": "text",
-                  "index": 3
-                },
-                "unknown": {
-                  "text": "unknown",
-                  "color": "text",
-                  "index": 4
-                }
-              }
-            }
-          ],
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
-          },
+          "decimals": 0,
+          "mappings": [],
+          "max": 100,
+          "min": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "text",
-                "value": null
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "orange",
+                "value": 30
+              },
+              {
+                "color": "green",
+                "value": 60
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Firmware.*"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "text",
+                  "mode": "fixed"
+                }
               }
             ]
           }
-        },
-        "overrides": []
+        ]
       },
+      "gridPos": {
+        "h": 7,
+        "w": 5,
+        "x": 19,
+        "y": 0
+      },
+      "id": 6,
       "options": {
-        "orientation": "vertical",
-        "textMode": "value",
         "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "center",
-        "text": {
-          "valueSize": 32
-        },
+        "justifyMode": "auto",
+        "orientation": "vertical",
+        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/^(WiFi signal|Firmware)$/",
           "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 30
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "query": "SELECT last(\"wifi_signal\") AS \"WiFi signal\" FROM \"binary_sensor.solix_c300x_wifi_connection\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "table"
+        },
+        {
+          "query": "SELECT last(\"state\") AS \"Firmware\" FROM \"sensor.solix_c300x_firmware\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "table"
         }
-      }
+      ],
+      "title": "Device Health",
+      "type": "stat"
     },
     {
-      "id": 4,
-      "type": "bargauge",
-      "title": "Input Ports",
-      "description": "The C300X exposes a single combined DC input reading. Solar panels and the car-charger cable both feed that same port, so the integration cannot tell them apart.",
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 7
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ha-influx"
       },
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "AC input (grid)",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_ac_input_power_total\" WHERE $timeFilter"
-        },
-        {
-          "refId": "B",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "DC input (solar / car charger)",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_dc_input_power_total\" WHERE $timeFilter"
-        },
-        {
-          "refId": "C",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "AC input limit (setting)",
-          "query": "SELECT last(\"value\") FROM \"select.solix_c300x_ac_input_limit\" WHERE $timeFilter"
-        }
-      ],
+      "description": "Estimate reported by the device. While charging it means time to full; while discharging, time until empty. Reads as a very large value when the load is near zero.",
       "fieldConfig": {
         "defaults": {
-          "unit": "watt",
-          "decimals": 1,
-          "min": 0,
-          "max": 350,
+          "color": {
+            "fixedColor": "text",
+            "mode": "fixed"
+          },
           "mappings": [
             {
-              "type": "value",
               "options": {
-                "0": {
-                  "text": "Not connected",
+                "charging": {
+                  "color": "green",
+                  "index": 0,
+                  "text": "until full"
+                },
+                "discharging": {
+                  "color": "orange",
+                  "index": 1,
+                  "text": "until empty"
+                },
+                "full": {
+                  "color": "blue",
+                  "index": 2,
+                  "text": "battery full"
+                },
+                "inactive": {
                   "color": "text",
-                  "index": 0
+                  "index": 3,
+                  "text": "idle - no load"
+                },
+                "unknown": {
+                  "color": "text",
+                  "index": 4,
+                  "text": "unknown"
                 }
-              }
+              },
+              "type": "value"
+            },
+            {
+              "options": {
+                "pattern": "^1 day, (\\d+):\\d{2}:\\d{2}$",
+                "result": {
+                  "index": 5,
+                  "text": "1 day, $1 hours"
+                }
+              },
+              "type": "regex"
+            },
+            {
+              "options": {
+                "pattern": "^(\\d+) days, (\\d+):\\d{2}:\\d{2}$",
+                "result": {
+                  "index": 6,
+                  "text": "$1 days, $2 hours"
+                }
+              },
+              "type": "regex"
+            },
+            {
+              "options": {
+                "pattern": "^(\\d+):(\\d{2}):\\d{2}$",
+                "result": {
+                  "index": 7,
+                  "text": "$1 hours, $2 min"
+                }
+              },
+              "type": "regex"
             }
           ],
           "thresholds": {
@@ -615,14 +710,97 @@
             "steps": [
               {
                 "color": "text",
-                "value": null
+                "value": 0
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 8,
+        "y": 3
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^(Remaining|Direction)$/",
+          "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "valueSize": 32
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "query": "SELECT last(\"state\") AS \"Remaining\" FROM \"sensor.solix_c300x_remaining_time\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "table"
+        },
+        {
+          "hide": true,
+          "query": "SELECT last(\"state\") AS \"Direction\" FROM \"sensor.solix_c300x_battery_status\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "table"
+        }
+      ],
+      "title": "Remaining Usage Time",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ha-influx"
+      },
+      "description": "The C300X exposes a single combined DC input reading. Solar panels and the car-charger cable both feed that same port, so the integration cannot tell them apart.",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "text",
+                  "index": 0,
+                  "text": "Not connected"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "max": 330,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": 0
               },
               {
                 "color": "green",
                 "value": 0.5
               }
             ]
-          }
+          },
+          "unit": "watt"
         },
         "overrides": [
           {
@@ -642,8 +820,39 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "text"
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "max",
+                "value": 330
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "blue",
+                      "value": 100
+                    },
+                    {
+                      "color": "#EAB839",
+                      "value": 200
+                    },
+                    {
+                      "color": "orange",
+                      "value": 300
+                    },
+                    {
+                      "color": "red",
+                      "value": 330
+                    }
+                  ]
                 }
               }
             ]
@@ -657,91 +866,216 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "yellow"
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
                 }
               }
             ]
           }
         ]
       },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 7
+      },
+      "id": 4,
       "options": {
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "valueMode": "color",
-        "showUnfilled": true,
+        "displayMode": "lcd",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 300,
         "minVizHeight": 24,
         "minVizWidth": 8,
-        "text": {
-          "valueSize": 26,
-          "titleSize": 14
-        },
+        "namePlacement": "auto",
+        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 26
+        },
+        "valueMode": "color"
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "alias": "AC input (grid)",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_ac_input_power_total\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "DC input (solar / car charger)",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_dc_input_power_total\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "AC input limit (setting)",
+          "query": "SELECT last(\"value\") FROM \"select.solix_c300x_ac_input_limit\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
         }
-      }
+      ],
+      "title": "Input Ports",
+      "type": "bargauge"
     },
     {
-      "id": 5,
-      "type": "stat",
-      "title": "Output Ports",
-      "description": "AC and DC (12V car socket) output switches plus the total AC output draw.",
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 7
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ha-influx"
       },
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "AC output switch",
-          "query": "SELECT last(\"value\") FROM \"switch.solix_c300x_ac_output\" WHERE $timeFilter"
-        },
-        {
-          "refId": "B",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "DC output switch (12V socket)",
-          "query": "SELECT last(\"value\") FROM \"switch.solix_c300x_dc_output\" WHERE $timeFilter"
-        },
-        {
-          "refId": "C",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "AC output power",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_ac_output_power_total\" WHERE $timeFilter"
-        }
-      ],
       "fieldConfig": {
         "defaults": {
-          "unit": "none",
+          "decimals": 1,
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "text",
+                  "index": 0,
+                  "text": "Idle"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 0.5
+              },
+              {
+                "color": "#EAB839",
+                "value": 45
+              },
+              {
+                "color": "orange",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "watt"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 8,
+        "y": 7
+      },
+      "id": 7,
+      "options": {
+        "displayMode": "basic",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 300,
+        "minVizHeight": 24,
+        "minVizWidth": 8,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 26
+        },
+        "valueMode": "color"
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "alias": "USB-A 1",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_usb_a_port_1\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "USB-C 1",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_usb_c_port_1\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "USB-C 2",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_usb_c_port_2\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "USB-C 3",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_usb_c_port_3\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "USB Ports",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ha-influx"
+      },
+      "description": "AC and DC (12V car socket) output switches plus the total AC output draw.",
+      "fieldConfig": {
+        "defaults": {
           "decimals": 0,
           "mappings": [
             {
-              "type": "value",
               "options": {
                 "0": {
-                  "text": "Off",
                   "color": "text",
-                  "index": 0
+                  "index": 0,
+                  "text": "Off"
                 },
                 "1": {
-                  "text": "On",
                   "color": "green",
-                  "index": 1
+                  "index": 1,
+                  "text": "On"
                 }
-              }
+              },
+              "type": "value"
             }
           ],
           "thresholds": {
@@ -749,10 +1083,11 @@
             "steps": [
               {
                 "color": "text",
-                "value": null
+                "value": 0
               }
             ]
-          }
+          },
+          "unit": "none"
         },
         "overrides": [
           {
@@ -776,297 +1111,130 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "orange"
+                  "fixedColor": "orange",
+                  "mode": "fixed"
                 }
               }
             ]
           }
         ]
       },
-      "options": {
-        "orientation": "vertical",
-        "textMode": "value_and_name",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "text": {
-          "valueSize": 30,
-          "titleSize": 15
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      }
-    },
-    {
-      "id": 6,
-      "type": "stat",
-      "title": "Device Health",
       "gridPos": {
         "h": 8,
-        "w": 8,
-        "x": 16,
+        "w": 10,
+        "x": 14,
         "y": 7
       },
-      "datasource": {
-        "type": "influxdb",
-        "uid": "ha-influx"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Battery health",
-          "query": "SELECT last(\"state_of_health\") FROM \"sensor.solix_c300x_state_of_charge\" WHERE $timeFilter"
-        },
-        {
-          "refId": "B",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "WiFi signal",
-          "query": "SELECT last(\"wifi_signal\") FROM \"binary_sensor.solix_c300x_wifi_connection\" WHERE $timeFilter"
-        },
-        {
-          "refId": "C",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Firmware",
-          "query": "SELECT last(\"state\") FROM \"sensor.solix_c300x_firmware\" WHERE $timeFilter"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "decimals": 0,
-          "min": 0,
-          "max": 100,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 30
-              },
-              {
-                "color": "green",
-                "value": 60
-              }
-            ]
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": ".*Firmware.*"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "none"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "text"
-                }
-              }
-            ]
-          }
-        ]
-      },
+      "id": 5,
       "options": {
-        "orientation": "vertical",
-        "textMode": "value_and_name",
         "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "auto",
-        "text": {
-          "valueSize": 30,
-          "titleSize": 15
-        },
+        "orientation": "vertical",
+        "percentChangeColorMode": "standard",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
+        },
+        "showPercentChange": false,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 30
+        },
+        "textMode": "value_and_name",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "alias": "AC output switch",
+          "query": "SELECT last(\"value\") FROM \"switch.solix_c300x_ac_output\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "AC output power",
+          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_ac_output_power_total\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "DC output switch (12V socket)",
+          "query": "SELECT last(\"value\") FROM \"switch.solix_c300x_dc_output\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
         }
-      }
+      ],
+      "title": "Output Ports",
+      "type": "stat"
     },
     {
-      "id": 7,
-      "type": "bargauge",
-      "title": "USB Ports",
-      "gridPos": {
-        "h": 10,
-        "w": 8,
-        "x": 0,
-        "y": 15
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ha-influx"
       },
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "USB-A 1",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_usb_a_port_1\" WHERE $timeFilter"
-        },
-        {
-          "refId": "B",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "USB-C 1",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_usb_c_port_1\" WHERE $timeFilter"
-        },
-        {
-          "refId": "C",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "USB-C 2",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_usb_c_port_2\" WHERE $timeFilter"
-        },
-        {
-          "refId": "D",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "USB-C 3",
-          "query": "SELECT last(\"value\") FROM \"sensor.solix_c300x_usb_c_port_3\" WHERE $timeFilter"
-        }
-      ],
+      "description": "Charge level against every measured power path. Total output is AC output plus the four USB ports; the 12V DC socket is not in it, because the station reports only its on/off state and never its draw. The gap between total output and battery discharge is inverter loss.",
       "fieldConfig": {
         "defaults": {
-          "unit": "watt",
-          "decimals": 1,
-          "min": 0,
-          "max": 100,
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "Idle",
-                  "color": "text",
-                  "index": 0
-                }
-              }
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
             }
-          ],
+          },
+          "decimals": 1,
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "blue",
-                "value": null
-              },
-              {
                 "color": "green",
-                "value": 0.5
+                "value": 0
               },
               {
-                "color": "#EAB839",
-                "value": 45
-              },
-              {
-                "color": "orange",
+                "color": "red",
                 "value": 80
               }
             ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "valueMode": "color",
-        "showUnfilled": true,
-        "minVizHeight": 24,
-        "minVizWidth": 8,
-        "text": {
-          "valueSize": 26,
-          "titleSize": 14
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      }
-    },
-    {
-      "id": 8,
-      "type": "timeseries",
-      "title": "Charge Level and Power Flow",
-      "gridPos": {
-        "h": 10,
-        "w": 16,
-        "x": 8,
-        "y": 15
-      },
-      "datasource": {
-        "type": "influxdb",
-        "uid": "ha-influx"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Charge level",
-          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_state_of_charge\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)"
-        },
-        {
-          "refId": "B",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "AC input power",
-          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_ac_input_power_total\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)"
-        },
-        {
-          "refId": "C",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "AC output power",
-          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_ac_output_power_total\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)"
-        },
-        {
-          "refId": "D",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "DC input power (solar / car)",
-          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_dc_input_power_total\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "watt",
-          "decimals": 1,
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true,
-            "axisPlacement": "left"
-          }
+          },
+          "unit": "watt"
         },
         "overrides": [
           {
@@ -1102,8 +1270,8 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
+                  "fixedColor": "green",
+                  "mode": "fixed"
                 }
               }
             ]
@@ -1117,8 +1285,8 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
+                  "fixedColor": "blue",
+                  "mode": "fixed"
                 }
               }
             ]
@@ -1132,8 +1300,8 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "orange"
+                  "fixedColor": "orange",
+                  "mode": "fixed"
                 }
               }
             ]
@@ -1147,68 +1315,255 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "yellow"
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "USB output power"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Total output power"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
                 }
               }
             ]
           }
         ]
       },
+      "gridPos": {
+        "h": 13,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "id": 8,
       "options": {
         "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
           "calcs": [
             "mean",
             "max",
             "lastNotNull"
           ],
+          "displayMode": "table",
+          "placement": "bottom",
           "showLegend": true
         },
         "tooltip": {
+          "hideZeros": false,
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "alias": "Charge level",
+          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_state_of_charge\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "AC input power",
+          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_ac_input_power_total\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "AC output power",
+          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_ac_output_power_total\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "refId": "C",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "DC input power (solar / car)",
+          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_dc_input_power_total\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "refId": "D",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "USB-A 1",
+          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_usb_a_port_1\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "refId": "E",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "USB-C 1",
+          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_usb_c_port_1\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "refId": "F",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "USB-C 2",
+          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_usb_c_port_2\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "refId": "G",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "USB-C 3",
+          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_usb_c_port_3\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "refId": "H",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Charge Level and Power Flow",
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "Time",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "USB output power",
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "USB-A 1",
+                "USB-C 1",
+                "USB-C 2",
+                "USB-C 3"
+              ],
+              "reducer": "sum"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Total output power",
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "AC output power",
+                "USB output power"
+              ],
+              "reducer": "sum"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "USB-A 1": true,
+              "USB-C 1": true,
+              "USB-C 2": true,
+              "USB-C 3": true
+            },
+            "indexByName": {},
+            "renameByName": {}
+          }
+        }
+      ],
+      "type": "timeseries"
     },
     {
-      "id": 9,
-      "type": "timeseries",
-      "title": "Temperature History",
-      "description": "Alerts fire above 45 C (warning) and above 55 C (critical).",
-      "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 25
-      },
       "datasource": {
         "type": "influxdb",
         "uid": "ha-influx"
       },
-      "targets": [
-        {
-          "refId": "A",
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Battery temperature",
-          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_temperature\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)"
-        }
-      ],
+      "description": "Alerts fire above 45 C (warning) and above 55 C (critical).",
       "fieldConfig": {
         "defaults": {
-          "unit": "celsius",
-          "decimals": 1,
           "color": {
             "mode": "thresholds"
           },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "scheme",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "showValues": false,
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "decimals": 1,
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
-                "value": null
+                "value": 0
               },
               {
                 "color": "#EAB839",
@@ -1224,95 +1579,118 @@
               }
             ]
           },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 15,
-            "showPoints": "never",
-            "spanNulls": true,
-            "gradientMode": "scheme",
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          }
+          "unit": "celsius"
         },
         "overrides": []
       },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 28
+      },
+      "id": 9,
       "options": {
         "legend": {
+          "calcs": [],
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": false
         },
         "tooltip": {
-          "mode": "single"
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
         }
-      }
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "alias": "Battery temperature",
+          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_temperature\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Temperature History",
+      "type": "timeseries"
     },
     {
-      "id": 13,
-      "type": "row",
-      "title": "Optional - Raspberry Pi powered by the station",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 33
+        "y": 36
       },
-      "panels": []
+      "id": 13,
+      "panels": [],
+      "title": "Optional - Raspberry Pi powered by the station",
+      "type": "row"
     },
     {
-      "id": 10,
-      "type": "timeseries",
-      "title": "Raspberry Pi vs Power Station Output",
-      "description": "Only meaningful while the Pi is actually running off this power station. The Pi's own PMIC measurement against the station's total AC output; the gap is the monitor, switch and other loads.",
-      "gridPos": {
-        "h": 9,
-        "w": 24,
-        "x": 0,
-        "y": 34
-      },
       "datasource": {
         "type": "datasource",
         "uid": "-- Mixed --"
       },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "ha-influx"
-          },
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Power station AC output",
-          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_ac_output_power_total\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "rpi-power-influx"
-          },
-          "rawQuery": true,
-          "resultFormat": "time_series",
-          "alias": "Raspberry Pi (wall estimate)",
-          "query": "SELECT mean(\"total_w\") * 1.30 FROM \"rpi_power\" WHERE $timeFilter GROUP BY time($__interval) fill(none)"
-        }
-      ],
+      "description": "Only meaningful while the Pi is actually running off this power station. The Pi's own PMIC measurement against the station's total AC output; the gap is the monitor, switch and other loads.",
       "fieldConfig": {
         "defaults": {
-          "unit": "watt",
-          "decimals": 1,
-          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "lineWidth": 2,
             "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
             "showPoints": "never",
-            "spanNulls": true
-          }
+            "showValues": false,
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 1,
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "watt"
         },
         "overrides": [
           {
@@ -1324,8 +1702,8 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "orange"
+                  "fixedColor": "orange",
+                  "mode": "fixed"
                 }
               }
             ]
@@ -1339,30 +1717,84 @@
               {
                 "id": "color",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
+                  "fixedColor": "red",
+                  "mode": "fixed"
                 }
               }
             ]
           }
         ]
       },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      },
+      "id": 10,
       "options": {
         "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
           "calcs": [
             "mean",
             "max",
             "lastNotNull"
           ],
+          "displayMode": "table",
+          "placement": "bottom",
           "showLegend": true
         },
         "tooltip": {
+          "hideZeros": false,
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "pluginVersion": "12.2.1",
+      "targets": [
+        {
+          "alias": "Power station AC output",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "query": "SELECT mean(\"value\") FROM \"sensor.solix_c300x_ac_output_power_total\" WHERE $timeFilter GROUP BY time($__interval) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "alias": "Raspberry Pi (wall estimate)",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "rpi-power-influx"
+          },
+          "query": "SELECT mean(\"total_w\") * 1.30 FROM \"rpi_power\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "rawQuery": true,
+          "refId": "B",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Raspberry Pi vs Power Station Output",
+      "type": "timeseries"
     }
-  ]
+  ],
+  "preload": false,
+  "refresh": "30s",
+  "schemaVersion": 42,
+  "tags": [
+    "anker",
+    "power",
+    "battery"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-12h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "Europe/Istanbul",
+  "title": "Anker Solix C300X - Power Station",
+  "uid": "anker-c300x"
 }

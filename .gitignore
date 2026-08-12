@@ -21,3 +21,9 @@ venv/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Local credential store - never committed. Only the documentation and the
+# template inside it are tracked; every real secret file is ignored.
+_credentials/*
+!_credentials/README.md
+!_credentials/*.example
