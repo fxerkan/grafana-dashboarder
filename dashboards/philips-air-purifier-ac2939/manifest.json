@@ -1,0 +1,44 @@
+{
+  "slug": "philips-air-purifier-ac2939",
+  "name": "Philips AC2939 Air Purifier",
+  "summary": "PM2.5, allergen index, TVOC, three separate filter lives and switch history for a Philips Series 2000i air purifier, sourced from Home Assistant.",
+  "hardware": [
+    "Philips AC2939/10",
+    "Philips AC2889/10",
+    "Philips AC3259 (partial)"
+  ],
+  "tags": [
+    "philips",
+    "air-quality",
+    "purifier",
+    "pm25",
+    "tvoc",
+    "home-assistant",
+    "influxdb"
+  ],
+  "folderUid": "gd-philips",
+  "folderTitle": "Philips",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "sensor.depo_*, fan.depo, switch.depo_*, select.depo_*, light.depo_*",
+      "producedBy": "Home Assistant InfluxDB integration + the philips-airpurifier-coap HACS integration"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Philips AC2939 - Air Purifier",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "philips-ac2939"
+    }
+  ],
+  "notes": "Entity IDs follow the name the unit was given in Home Assistant ('Depo' here). Rename the measurements in the JSON if yours differs."
+}

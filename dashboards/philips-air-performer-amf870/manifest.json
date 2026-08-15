@@ -1,0 +1,44 @@
+{
+  "slug": "philips-air-performer-amf870",
+  "name": "Philips Air Performer AMF870",
+  "summary": "PM2.5, allergen and gas indices, temperature, humidity, filter life and switch history for a Philips Air Performer 8000 series purifying fan, sourced from Home Assistant.",
+  "hardware": [
+    "Philips AMF870/15",
+    "Philips AMF765 (no temperature panel)",
+    "Philips Air Performer 8000 series (partial)"
+  ],
+  "tags": [
+    "philips",
+    "air-quality",
+    "purifier",
+    "pm25",
+    "allergen",
+    "home-assistant",
+    "influxdb"
+  ],
+  "folderUid": "gd-philips",
+  "folderTitle": "Philips",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "sensor.mutfak_*, fan.mutfak, switch.mutfak_*, select.mutfak_*",
+      "producedBy": "Home Assistant InfluxDB integration + the philips-airpurifier-coap HACS integration"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Philips Air Performer AMF870 - Air Quality",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "philips-amf870"
+    }
+  ],
+  "notes": "Entity IDs follow the name the unit was given in Home Assistant ('Mutfak' here). Rename the measurements in the JSON if yours is called something else - scripts/check-queries.py will tell you which ones are wrong."
+}

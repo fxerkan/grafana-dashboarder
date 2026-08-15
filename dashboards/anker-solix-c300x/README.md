@@ -6,8 +6,8 @@ Full picture of an Anker Solix C300X portable power station: state of charge, wh
 what is flowing out of each port, temperature, battery health and how long you have left. Data
 comes from Home Assistant, which stores the Solix sensors in InfluxDB.
 
-Four alert rules are included, so the battery running low or the unit running hot reaches you
-instead of waiting to be noticed on a dashboard.
+Two critical alert rules are included, so a battery about to cut its loads or a pack running
+dangerously hot reaches you instead of waiting to be noticed on a dashboard.
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@ instead of waiting to be noticed on a dashboard.
 | **Datasource UIDs** | `ha-influx` (required) · `rpi-power-influx` (optional, for the Pi row) |
 | **Database** | `homeassistant`, measurements `sensor.solix_c300x_*` |
 | **Default range** | last 12 hours, refresh 30s |
-| **Alerts** | 4 rules in `alerts.json` |
+| **Alerts** | 2 rules in `alerts.json` |
 
 ## Panels
 
@@ -83,7 +83,7 @@ GRAFANA_URL=http://localhost:3000 GRAFANA_AUTH='admin:your-password' \
   ../../scripts/provision.sh anker-solix-c300x
 ```
 
-This creates the datasources, the `Anker` folder, the dashboard and the four alert
+This creates the datasources, the `Anker` folder, the dashboard and the two alert
 rules. The rules are written with `X-Disable-Provenance`, so they stay editable in the Grafana UI
 afterwards.
 
@@ -93,10 +93,8 @@ To import the dashboard but not the alerts: `SKIP_ALERTS=1 ../../scripts/provisi
 
 | Rule | Fires when | Severity | For |
 |---|---|---|---|
-| `anker-soc-low-50` | Charge between 20% and 50% | warning | 5m |
-| `anker-soc-low-20` | Charge below 20% | critical | 5m |
-| `anker-temp-high` | Temperature above the warning threshold | warning | 5m |
-| `anker-temp-critical` | Temperature above the critical threshold | critical | 5m |
+| `anker-soc-low-20` | Charge below 20% | critical | 15m |
+| `anker-temp-critical` | Temperature above the critical threshold | critical | 10m |
 
 All four evaluate once a minute and link back to the relevant panel.
 
@@ -123,7 +121,7 @@ until the value actually changes.
 publishes a `state_of_health` attribute on the charge sensor, but it is a byte-for-byte copy of
 the charge level — it fell 100 → 86 in lockstep with a single discharge across every one of its
 stored points. Nothing in the InfluxDB export carries cell wear, so the `Battery %` panel and the
-two charge alerts read the charge value itself and say so.
+charge alert read the charge value itself and say so.
 
 ## Other Solix models
 

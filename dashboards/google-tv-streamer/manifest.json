@@ -1,0 +1,43 @@
+{
+  "slug": "google-tv-streamer",
+  "name": "Google TV Streamer",
+  "summary": "Power state, hours awake per day, playback sessions and HDMI-CEC agreement with the television, sourced from Home Assistant.",
+  "hardware": [
+    "Google TV Streamer (4K, 2024)",
+    "Chromecast with Google TV",
+    "Android TV devices exposed through the androidtv_remote integration"
+  ],
+  "tags": [
+    "google",
+    "android-tv",
+    "streamer",
+    "media-player",
+    "home-assistant",
+    "influxdb"
+  ],
+  "folderUid": "gd-google",
+  "folderTitle": "Google",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "media_player.google_tv_streamer, remote.google_tv_streamer, media_player.tv_fxtv",
+      "producedBy": "Home Assistant InfluxDB integration + the built-in androidtv_remote integration"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Google TV Streamer - Usage",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "google-tv-streamer"
+    }
+  ],
+  "notes": "No alert rules ship with this dashboard. Nothing a streaming box reports is worth waking someone up for, and a rule on 'left on' would fire during every long film."
+}

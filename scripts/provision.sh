@@ -97,12 +97,41 @@ PY
 }
 
 # import_dashboard <dashboard.json> <folder-uid|"">
+# Dashboards are committed with placeholder device identifiers, because this repo is
+# public and a MAC address or a room name is not ours to publish. substitutions.env maps
+# them to whatever yours are, and is applied on the way to Grafana so the committed JSON
+# never has to be edited. See _credentials/README.md.
+SUBST_FILE="${SUBSTITUTIONS_FILE:-$REPO_ROOT/_credentials/substitutions.env}"
+
+# subst <file> - print the file with every substitution applied
+subst() {
+  if [ ! -f "$SUBST_FILE" ]; then
+    cat "$1"
+    return
+  fi
+  python3 - "$1" "$SUBST_FILE" <<'PY'
+import sys
+text = open(sys.argv[1], encoding="utf-8").read()
+for line in open(sys.argv[2], encoding="utf-8"):
+    line = line.strip()
+    if not line or line.startswith("#") or "=" not in line:
+        continue
+    placeholder, value = line.split("=", 1)
+    text = text.replace(placeholder.strip(), value.strip())
+sys.stdout.write(text)
+PY
+}
+
 import_dashboard() {
-  local file="$1" folder_uid="${2:-}" payload
-  payload=$(python3 - "$file" "$folder_uid" <<'PY'
+  local file="$1" folder_uid="${2:-}" payload src
+  # `python3 -` takes its program on stdin, so the substituted JSON goes via a file
+  # rather than a pipe.
+  src=$(mktemp /tmp/gd-dashboard-XXXXXX.json)
+  subst "$file" > "$src"
+  payload=$(python3 - "$src" "$folder_uid" <<'PY'
 import json, sys
 path, folder_uid = sys.argv[1], sys.argv[2]
-dash = json.load(open(path))
+dash = json.load(open(path, encoding="utf-8"))
 dash.pop("id", None)          # let Grafana assign the numeric id
 body = {"dashboard": dash, "overwrite": True,
         "message": "grafana-dashboarder provision.sh"}
@@ -111,6 +140,7 @@ if folder_uid:
 json.dump(body, sys.stdout)
 PY
 )
+  rm -f "$src"
   echo "  dashboard $(basename "$file") -> $(printf '%s' "$payload" | api \
     -o /dev/null -w '%{http_code}' -X POST "$GRAFANA_URL/api/dashboards/db" \
     -H 'Content-Type: application/json' --data-binary @-)"
@@ -131,6 +161,10 @@ ensure_folder() {
 # import_alerts <alerts.json> <group-interval-seconds>
 import_alerts() {
   local file="$1" interval="${2:-60}" uid
+  # Alert rules carry the same placeholders as the dashboards, so they go through the
+  # same substitution before anything reads them.
+  subst "$file" > /tmp/gd-alerts-src.json
+  file=/tmp/gd-alerts-src.json
   for uid in $(python3 -c 'import json,sys;print("\n".join(r["uid"] for r in json.load(open(sys.argv[1]))))' "$file"); do
     python3 -c 'import json,sys
 rules = json.load(open(sys.argv[1]))
@@ -167,6 +201,7 @@ print("\n".join(f"{f}\t{g}" for f, g in sorted(seen)))' "$file" |
       -H 'Content-Type: application/json' -H 'X-Disable-Provenance: true' \
       -d "$(python3 -c 'import json,sys;json.dump({"title":sys.argv[1],"folderUid":sys.argv[2],"interval":int(sys.argv[3])},sys.stdout)' "$group" "$folder" "$interval")")"
   done
+  rm -f /tmp/gd-alerts-src.json
 }
 
 provision_one() {

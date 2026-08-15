@@ -1,0 +1,632 @@
+[
+  {
+    "uid": "tapo-cam-hol-offline",
+    "title": "Camera Hol: not answering",
+    "condition": "C",
+    "folderUID": "gd-tapo",
+    "ruleGroup": "tapo-camera-availability",
+    "for": "20m",
+    "annotations": {
+      "__dashboardUid__": "tapo-cams",
+      "__panelId__": "10",
+      "description": "The Hol camera has failed to answer a ping for 20 minutes. In order of likelihood: it has lost Wi-Fi, someone switched off the socket, or it is stuck in a reboot loop. The recording it was supposed to be making is not happening.",
+      "summary": "Camera Hol: not answering"
+    },
+    "labels": {
+      "severity": "critical",
+      "device": "tapo-camera-hol"
+    },
+    "noDataState": "OK",
+    "execErrState": "OK",
+    "isPaused": false,
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "intervalMs": 60000,
+          "maxDataPoints": 43200,
+          "query": "SELECT last(\"value\") FROM \"binary_sensor.kamera_hol_cevrimici\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0,
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "A"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "reducer": "last",
+          "type": "reduce"
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  1,
+                  0
+                ],
+                "type": "lt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "B"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "refId": "C",
+          "type": "threshold"
+        }
+      }
+    ]
+  },
+  {
+    "uid": "tapo-cam-salon-offline",
+    "title": "Camera Salon: not answering",
+    "condition": "C",
+    "folderUID": "gd-tapo",
+    "ruleGroup": "tapo-camera-availability",
+    "for": "20m",
+    "annotations": {
+      "__dashboardUid__": "tapo-cams",
+      "__panelId__": "10",
+      "description": "The Salon camera has failed to answer a ping for 20 minutes. In order of likelihood: it has lost Wi-Fi, someone switched off the socket, or it is stuck in a reboot loop. The recording it was supposed to be making is not happening.",
+      "summary": "Camera Salon: not answering"
+    },
+    "labels": {
+      "severity": "critical",
+      "device": "tapo-camera-salon"
+    },
+    "noDataState": "OK",
+    "execErrState": "OK",
+    "isPaused": false,
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "intervalMs": 60000,
+          "maxDataPoints": 43200,
+          "query": "SELECT last(\"value\") FROM \"binary_sensor.kamera_salon_cevrimici\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0,
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "A"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "reducer": "last",
+          "type": "reduce"
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  1,
+                  0
+                ],
+                "type": "lt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "B"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "refId": "C",
+          "type": "threshold"
+        }
+      }
+    ]
+  },
+  {
+    "uid": "tapo-cam-ofis-offline",
+    "title": "Camera Ofis: not answering",
+    "condition": "C",
+    "folderUID": "gd-tapo",
+    "ruleGroup": "tapo-camera-availability",
+    "for": "20m",
+    "annotations": {
+      "__dashboardUid__": "tapo-cams",
+      "__panelId__": "10",
+      "description": "The Ofis camera has failed to answer a ping for 20 minutes. In order of likelihood: it has lost Wi-Fi, someone switched off the socket, or it is stuck in a reboot loop. The recording it was supposed to be making is not happening.",
+      "summary": "Camera Ofis: not answering"
+    },
+    "labels": {
+      "severity": "critical",
+      "device": "tapo-camera-ofis"
+    },
+    "noDataState": "OK",
+    "execErrState": "OK",
+    "isPaused": false,
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "intervalMs": 60000,
+          "maxDataPoints": 43200,
+          "query": "SELECT last(\"value\") FROM \"binary_sensor.kamera_ofis_cevrimici\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0,
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "A"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "reducer": "last",
+          "type": "reduce"
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  1,
+                  0
+                ],
+                "type": "lt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "B"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "refId": "C",
+          "type": "threshold"
+        }
+      }
+    ]
+  },
+  {
+    "uid": "tapo-cam-bahce-offline",
+    "title": "Camera Bahçe: not answering",
+    "condition": "C",
+    "folderUID": "gd-tapo",
+    "ruleGroup": "tapo-camera-availability",
+    "for": "20m",
+    "annotations": {
+      "__dashboardUid__": "tapo-cams",
+      "__panelId__": "10",
+      "description": "The Bahçe camera has failed to answer a ping for 20 minutes. In order of likelihood: it has lost Wi-Fi, someone switched off the socket, or it is stuck in a reboot loop. The recording it was supposed to be making is not happening.",
+      "summary": "Camera Bahçe: not answering"
+    },
+    "labels": {
+      "severity": "critical",
+      "device": "tapo-camera-bahce"
+    },
+    "noDataState": "OK",
+    "execErrState": "OK",
+    "isPaused": false,
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "intervalMs": 60000,
+          "maxDataPoints": 43200,
+          "query": "SELECT last(\"value\") FROM \"binary_sensor.kamera_bahce_cevrimici\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0,
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "A"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "reducer": "last",
+          "type": "reduce"
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  1,
+                  0
+                ],
+                "type": "lt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "B"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "refId": "C",
+          "type": "threshold"
+        }
+      }
+    ]
+  },
+  {
+    "uid": "tapo-cam-balkon-offline",
+    "title": "Camera Balkon: not answering",
+    "condition": "C",
+    "folderUID": "gd-tapo",
+    "ruleGroup": "tapo-camera-availability",
+    "for": "20m",
+    "annotations": {
+      "__dashboardUid__": "tapo-cams",
+      "__panelId__": "10",
+      "description": "The Balkon camera has failed to answer a ping for 20 minutes. In order of likelihood: it has lost Wi-Fi, someone switched off the socket, or it is stuck in a reboot loop. The recording it was supposed to be making is not happening.",
+      "summary": "Camera Balkon: not answering"
+    },
+    "labels": {
+      "severity": "critical",
+      "device": "tapo-camera-balkon"
+    },
+    "noDataState": "OK",
+    "execErrState": "OK",
+    "isPaused": false,
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "intervalMs": 60000,
+          "maxDataPoints": 43200,
+          "query": "SELECT last(\"value\") FROM \"binary_sensor.kamera_balkon_cevrimici\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0,
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "A"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "reducer": "last",
+          "type": "reduce"
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  1,
+                  0
+                ],
+                "type": "lt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "B"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "refId": "C",
+          "type": "threshold"
+        }
+      }
+    ]
+  }
+]

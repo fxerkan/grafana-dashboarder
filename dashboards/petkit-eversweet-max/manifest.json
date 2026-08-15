@@ -1,0 +1,51 @@
+{
+  "slug": "petkit-eversweet-max",
+  "name": "Petkit Eversweet Max Water Fountain",
+  "summary": "Battery and supply voltage, filter life, daily drinking activity, pump state and alarms for a Petkit cordless pet water fountain, sourced from Home Assistant.",
+  "hardware": [
+    "Petkit Eversweet Max (CTW3, cordless)",
+    "Petkit Eversweet Solo SE (partial)",
+    "Petkit Eversweet 3 Pro (partial)"
+  ],
+  "tags": [
+    "petkit",
+    "pet",
+    "cat",
+    "water-fountain",
+    "battery",
+    "home-assistant",
+    "influxdb"
+  ],
+  "folderUid": "gd-petkit",
+  "folderTitle": "Petkit",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "sensor.sebil_*, binary_sensor.sebil_*, switch.sebil_*",
+      "producedBy": "Home Assistant InfluxDB integration + the Petkit HACS integration (Jezza34000)"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Petkit Eversweet Max - Water Fountain",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "petkit-eversweet"
+    }
+  ],
+  "alerts": {
+    "file": "alerts.json",
+    "intervalSeconds": 60,
+    "rules": [
+      "Water low for 30 minutes"
+    ]
+  },
+  "notes": "Measurements follow the name the fountain was given in Home Assistant ('Sebil' here)."
+}

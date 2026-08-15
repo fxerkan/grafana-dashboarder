@@ -1,0 +1,44 @@
+{
+  "slug": "dyson-pure-hot-cool",
+  "name": "Dyson Pure Hot+Cool",
+  "summary": "Particulates, gas indices, temperature, humidity, filter life and operating history for a Dyson Pure Hot+Cool purifying fan heater, sourced from Home Assistant.",
+  "hardware": [
+    "Dyson Pure Hot+Cool (HP04, model 527)",
+    "Dyson Pure Cool TP04 (no heat panels)",
+    "Dyson Pure Hot+Cool Cryptomic HP06 (partial)"
+  ],
+  "tags": [
+    "dyson",
+    "air-quality",
+    "purifier",
+    "pm25",
+    "voc",
+    "climate",
+    "home-assistant",
+    "influxdb"
+  ],
+  "folderUid": "gd-dyson",
+  "folderTitle": "Dyson",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "sensor.dyson_pure_hot_cool_*, climate.dyson_pure_hot_cool, fan.dyson_pure_hot_cool, switch.dyson_pure_hot_cool_*",
+      "producedBy": "Home Assistant InfluxDB integration + the ha-dyson HACS integration (libdyson-wg)"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Dyson Pure Hot+Cool - Air Quality and Climate",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "dyson-hot-cool"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "uid": "tapo-l510-overheated",
+    "title": "Tapo L510: bulb reporting overheat",
+    "condition": "C",
+    "folderUID": "gd-tapo",
+    "ruleGroup": "tapo-l510-health",
+    "for": "30m",
+    "annotations": {
+      "__dashboardUid__": "tapo-l510",
+      "__panelId__": "4",
+      "description": "The bulb has been reporting overheat for 30 minutes and is dimming itself to protect the LEDs. It is nearly always an enclosed or downward-facing fitting with no airflow; moving it is the fix, and leaving it will shorten its life.",
+      "summary": "Tapo L510: bulb reporting overheat"
+    },
+    "labels": {
+      "severity": "critical",
+      "device": "tapo-l510"
+    },
+    "noDataState": "OK",
+    "execErrState": "OK",
+    "isPaused": false,
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "intervalMs": 60000,
+          "maxDataPoints": 43200,
+          "query": "SELECT last(\"value\") FROM \"binary_sensor.salon_l510_asiri_isinmis\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0,
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "A"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "reducer": "last",
+          "type": "reduce"
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0,
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "B"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "refId": "C",
+          "type": "threshold"
+        }
+      }
+    ]
+  }
+]

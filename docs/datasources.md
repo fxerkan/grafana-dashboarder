@@ -9,11 +9,35 @@ readable UID per datasource and documents it.
 | UID | Name | Type | Database | Used by |
 |---|---|---|---|---|
 | `rpi-power-influx` | InfluxDB - rpi_power | InfluxDB / InfluxQL | `rpi_power` | Raspberry Pi 5 Power; optional row of Anker Solix C300X |
-| `ha-influx` | InfluxDB - homeassistant | InfluxDB / InfluxQL | `homeassistant` | Anker Solix C300X |
+| `ha-influx` | InfluxDB - homeassistant | InfluxDB / InfluxQL | `homeassistant` | every Home Assistant dashboard: Anker Solix C300X, Dyson, both Philips purifiers, Fujitsu Airstage, Tapo L510, the camera fleet, Samsung TV, Google TV Streamer, both Petkit devices, Deco X50 |
 | `pironman_influxdb` | pironman_influxdb | InfluxDB / InfluxQL | `pironman5` | Pironman 5 (external repo) |
 
 `scripts/provision.sh` creates these from each folder's `manifest.json`. Datasources that already
 exist under the same UID are updated in place, not duplicated.
+
+## What `ha-influx` actually contains
+
+Ten dashboards here read one database, so it is worth being precise about its shape. The Home
+Assistant InfluxDB integration is configured with `measurement_attr: entity_id`, which makes
+**every entity its own measurement** — `sensor.dyson_pure_hot_cool_pm_2_5` is a measurement name,
+not a tag value. Every query in this repository assumes that. With the default
+`default_measurement` arrangement instead, the entity ends up as a tag and none of these queries
+match anything.
+
+Fields inside a measurement follow rules that are not documented anywhere obvious:
+
+| What is being exported | Field to query |
+|---|---|
+| Numeric sensor | `value` |
+| `switch` / `binary_sensor` | `value` (1 or 0), plus `state` as `"on"`/`"off"` |
+| Text state (`media_player`, `climate`, `select`, `camera`) | `state` only — **there is no `value`** |
+| Numeric attribute (`volume_level`, `brightness`, `percentage`) | its own name |
+| Text attribute (`preset_mode`, `hvac_action`) | its own name with `_str` appended |
+
+Two consequences worth knowing before you write a query against this database: a text-state entity
+queried as `last("value")` returns nothing at all rather than an error, and `preset_mode` exists as
+a field alongside `preset_mode_str` holding whatever numeric coercion Home Assistant managed —
+almost never what you want. [`troubleshooting.md`](troubleshooting.md) has the rest.
 
 ## Two ways to make the UIDs line up
 

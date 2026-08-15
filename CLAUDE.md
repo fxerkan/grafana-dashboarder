@@ -37,14 +37,32 @@ python3 scripts/validate.py
 ```
 
 It checks manifests parse, UIDs and titles match, no stray numeric `id`, and no dashboard or alert
-rule references an undeclared datasource. CI runs the same command; there is nothing else to run.
+rule references an undeclared datasource. CI runs the same command; there is nothing else CI runs.
+
+If you touched queries, also run the one that proves the dashboard has **data**, which is a
+different claim and the one that actually goes wrong:
+
+```bash
+INFLUX_URL=http://<host>:8086 python3 scripts/check-queries.py <slug>
+```
+
+It executes every query in the committed JSON against a real InfluxDB and prints the panels that
+come back empty. CI cannot run it — there is no database — so it is on you.
 
 ## Rules specific to this repo
 
 **Never commit a credential, hostname, IP address or personal identifier.** Grafana exports and
 provisioning scripts routinely carry them. Check the diff — this repo is public. `provision.sh`
 takes every secret from the environment (`GRAFANA_AUTH`, `GRAFANA_TOKEN`, `INFLUX_PASS`) and must
-keep doing so.
+keep doing so. Example IP addresses come from the documentation range `192.0.2.0/24`, never from a
+real network.
+
+**Device identifiers that a query cannot do without get a placeholder, not the real value.**
+Home Assistant measurements *are* entity IDs, so a dashboard has to name the device — and the
+Fujitsu integration names entities after the unit's MAC. Those ship as placeholders
+(`aabbccddeeff`), mapped to the real value in the gitignored `_credentials/substitutions.env`,
+which `provision.sh` and `check-queries.py` both apply. Do not "fix" a dashboard by pasting a real
+MAC or a household's room names into the committed JSON.
 
 **Format dashboard JSON.** Two-space indent, trailing newline. Grafana exports one long line, which
 turns every diff into a wall of noise:
