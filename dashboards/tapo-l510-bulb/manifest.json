@@ -1,0 +1,49 @@
+{
+  "slug": "tapo-l510-bulb",
+  "name": "Tapo L510 Smart Bulb",
+  "summary": "On/off history, brightness, hours lit per day, Wi-Fi signal and overheat status for a TP-Link Tapo L510 dimmable bulb, sourced from Home Assistant.",
+  "hardware": [
+    "TP-Link Tapo L510",
+    "TP-Link Tapo L520 / L530 (brightness panels only)"
+  ],
+  "tags": [
+    "tapo",
+    "tp-link",
+    "light",
+    "bulb",
+    "home-assistant",
+    "influxdb"
+  ],
+  "folderUid": "gd-tapo",
+  "folderTitle": "Tapo",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "light.salon_l510, sensor.salon_l510_*, binary_sensor.salon_l510_*, select.salon_l510_*",
+      "producedBy": "Home Assistant InfluxDB integration + the TP-Link Tapo HACS integration (petretiandrea)"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Tapo L510 - Smart Bulb",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "tapo-l510"
+    }
+  ],
+  "alerts": {
+    "file": "alerts.json",
+    "intervalSeconds": 60,
+    "rules": [
+      "Bulb reporting overheat for 30 minutes"
+    ]
+  },
+  "notes": "Measurements follow the name the bulb was given in Home Assistant ('Salon L510'). Substitute yours across dashboard.json and alerts.json, then run scripts/check-queries.py to confirm nothing was missed."
+}

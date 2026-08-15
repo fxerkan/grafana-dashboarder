@@ -17,7 +17,24 @@ adding the fifth dashboard costs you the same five minutes as the first.
 |---|---|---|---|---|
 | [**Pironman 5**](dashboards/pironman-5) | SunFounder Pironman 5 case | InfluxDB (`pironman5`) via SunFounder `pm_dashboard` | – | ↗ [separate repo](https://github.com/fxerkan/pironman_grafana_dashboard) |
 | [**Raspberry Pi 5 Power**](dashboards/raspberry-pi-5-power) | Raspberry Pi 5 | InfluxDB (`rpi_power`) via the bundled collector | – | in this repo |
-| [**Anker Solix C300X**](dashboards/anker-solix-c300x) | Anker Solix C300X power station | InfluxDB (`homeassistant`) via Home Assistant | 4 rules | in this repo |
+| [**Anker Solix C300X**](dashboards/anker-solix-c300x) | Anker Solix C300X power station | InfluxDB (`homeassistant`) via Home Assistant | 2 rules | in this repo |
+| [**Dyson Pure Hot+Cool**](dashboards/dyson-pure-hot-cool) | Dyson HP04 purifying fan heater | InfluxDB (`homeassistant`) via Home Assistant | – | in this repo |
+| [**Philips Air Performer AMF870**](dashboards/philips-air-performer-amf870) | Philips AMF870/15 purifying fan | InfluxDB (`homeassistant`) via Home Assistant | – | in this repo |
+| [**Philips AC2939**](dashboards/philips-air-purifier-ac2939) | Philips Series 2000i air purifier | InfluxDB (`homeassistant`) via Home Assistant | – | in this repo |
+| [**Fujitsu Airstage ASYG24KMTE**](dashboards/fujitsu-airstage-asyg24kmte) | Fujitsu Airstage split air conditioner | InfluxDB (`homeassistant`) via Home Assistant | 1 rule | in this repo |
+| [**Tapo L510**](dashboards/tapo-l510-bulb) | TP-Link Tapo L510 dimmable bulb | InfluxDB (`homeassistant`) via Home Assistant | 1 rule | in this repo |
+| [**Camera Fleet**](dashboards/tapo-camera-fleet) | Tapo + Xiaomi IP cameras | InfluxDB (`homeassistant`) via Home Assistant + `ping` | 5 rules | in this repo |
+| [**Samsung UE55MU7000**](dashboards/samsung-tv-ue55mu7000) | Samsung Tizen smart TV | InfluxDB (`homeassistant`) via Home Assistant | – | in this repo |
+| [**Google TV Streamer**](dashboards/google-tv-streamer) | Google TV Streamer / Android TV | InfluxDB (`homeassistant`) via Home Assistant | – | in this repo |
+| [**Petkit Puramax 2**](dashboards/petkit-puramax-2) | Petkit Puramax 2 litter box | InfluxDB (`homeassistant`) via Home Assistant | 1 rule | in this repo |
+| [**Petkit Eversweet Max**](dashboards/petkit-eversweet-max) | Petkit cordless water fountain | InfluxDB (`homeassistant`) via Home Assistant | 1 rule | in this repo |
+| [**TP-Link Deco X50**](dashboards/tp-link-deco-x50) | TP-Link Deco X50 mesh Wi-Fi | InfluxDB (`homeassistant`) via Home Assistant | 2 rules | in this repo |
+
+**Ten of these read the same database.** Everything from the Dyson downwards is filled by Home
+Assistant's InfluxDB integration writing one measurement per entity, so once that is set up the
+marginal cost of the next dashboard is a line in an `include:` filter. The shape of that setup, and
+the handful of things about it that trip everyone up, are in
+[`docs/troubleshooting.md`](docs/troubleshooting.md).
 
 > **Pironman 5 is intentionally not duplicated here.** It is maintained in its own repository,
 > [fxerkan/pironman_grafana_dashboard](https://github.com/fxerkan/pironman_grafana_dashboard), and
@@ -62,6 +79,9 @@ collector or integration that fills the database is the other half:
   and a systemd unit
 * [`dashboards/anker-solix-c300x/`](dashboards/anker-solix-c300x) — expects Home Assistant to be
   writing Solix sensors into InfluxDB
+* [`dashboards/tapo-camera-fleet/`](dashboards/tapo-camera-fleet) — ships a script that sets up the
+  `ping` entries its availability panels read, because a `generic` camera entity cannot tell you
+  whether the camera is alive
 * [`dashboards/pironman-5/`](dashboards/pironman-5) — expects SunFounder `pm_dashboard`
 
 ### 3. Provision
@@ -174,12 +194,25 @@ Checks every folder: manifests parse, dashboard UIDs and titles match the manife
 numeric `id` that would collide on import, and no dashboard or alert rule references a datasource
 the manifest forgot to declare. CI runs this on every push.
 
+That proves a dashboard is well-formed. To prove it has **data** — the other half of the claim, and
+the half that actually goes wrong — run every query in it against your own database:
+
+```bash
+INFLUX_URL=http://localhost:8086 scripts/check-queries.py anker-solix-c300x
+```
+
+It prints the panels that come back empty, with the query text, which is normally an entity missing
+from the Home Assistant export filter or a device renamed since. Run it after provisioning; a clean
+import and a populated dashboard are very different claims.
+
 ---
 
 ## Documentation
 
 * [Getting started](docs/getting-started.md) — Grafana + InfluxDB from zero, including Docker
 * [Datasources](docs/datasources.md) — UIDs used here, InfluxQL vs Flux, retention policies
+* [Troubleshooting](docs/troubleshooting.md) — why a tile is blank, which field to query, and the
+  rest of what Home Assistant's InfluxDB export does not tell you
 * [Conventions](docs/conventions.md) — folder layout, naming, panel and colour rules
 * [Contributing](CONTRIBUTING.md) — how to add your dashboard
 

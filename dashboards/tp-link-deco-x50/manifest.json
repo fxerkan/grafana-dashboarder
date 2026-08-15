@@ -1,0 +1,53 @@
+{
+  "slug": "tp-link-deco-x50",
+  "name": "TP-Link Deco X50 Mesh",
+  "summary": "WAN throughput, per-node client counts, Speedtest history and node availability for a TP-Link Deco mesh network, sourced from Home Assistant.",
+  "hardware": [
+    "TP-Link Deco X50",
+    "TP-Link Deco X20 / X60 / XE75",
+    "any Deco supported by the tplink_deco HACS integration"
+  ],
+  "tags": [
+    "tp-link",
+    "deco",
+    "network",
+    "wifi",
+    "mesh",
+    "speedtest",
+    "home-assistant",
+    "influxdb"
+  ],
+  "folderUid": "gd-tp-link",
+  "folderTitle": "TP-Link",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "sensor.hallway_*, sensor.ofis_*, sensor.total_*, binary_sensor.*_deco_*, sensor.speedtest_*",
+      "producedBy": "Home Assistant InfluxDB integration + the tplink_deco HACS integration and the built-in speedtestdotnet integration"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "TP-Link Deco X50 - Mesh Wi-Fi",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "deco-x50"
+    }
+  ],
+  "alerts": {
+    "file": "alerts.json",
+    "intervalSeconds": 60,
+    "rules": [
+      "WAN link down for 10 minutes",
+      "A mesh node off the mesh for 20 minutes"
+    ]
+  },
+  "notes": "Measurements follow the names the nodes were given in Home Assistant ('Hallway Deco' and 'Ofis Deco' here). A three-node mesh needs a third series adding to the client-count and availability panels; the pattern is the same in each."
+}

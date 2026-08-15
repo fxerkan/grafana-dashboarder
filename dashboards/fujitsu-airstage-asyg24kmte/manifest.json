@@ -1,0 +1,51 @@
+{
+  "slug": "fujitsu-airstage-asyg24kmte",
+  "name": "Fujitsu Airstage ASYG24KMTE",
+  "summary": "Indoor, outdoor and setpoint temperatures, hours run per day, feature switches, fault codes and estimated energy for a Fujitsu Airstage split air conditioner, sourced from Home Assistant.",
+  "hardware": [
+    "Fujitsu Airstage ASYG24KMTE",
+    "Fujitsu Airstage ASYG series with a Wi-Fi module (UTY-TFSXZ1 / built-in)",
+    "Fujitsu Airstage AOYG outdoor units (outdoor temperature only)"
+  ],
+  "tags": [
+    "fujitsu",
+    "airstage",
+    "climate",
+    "hvac",
+    "air-conditioner",
+    "home-assistant",
+    "influxdb"
+  ],
+  "folderUid": "gd-fujitsu",
+  "folderTitle": "Fujitsu",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "climate.aabbccddeeff, sensor.aabbccddeeff_*, switch.aabbccddeeff_*",
+      "producedBy": "Home Assistant InfluxDB integration + the Fujitsu Airstage HACS integration (danielkaldheim)"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Fujitsu Airstage ASYG24KMTE - Air Conditioner",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "fujitsu-asyg24"
+    }
+  ],
+  "alerts": {
+    "file": "alerts.json",
+    "intervalSeconds": 60,
+    "rules": [
+      "Non-zero Airstage error code for 15 minutes"
+    ]
+  },
+  "notes": "The Airstage integration names entities after the unit's MAC address, so the measurements here are climate.aabbccddeeff and friends. Yours will carry a different MAC: run scripts/retarget-datasource.py's sibling check, scripts/check-queries.py, to find every query that needs the substitution, or just sed the MAC across dashboard.json and alerts.json."
+}

@@ -115,13 +115,24 @@ with its own dashboard UID.
 
 ## Alert rules
 
+**Alert only on faults.** A rule earns its place if it means a device has stopped doing the job it
+exists for: offline, overheating, reporting an error code, out of the consumable it cannot run
+without. Air quality crossing a guideline, a filter at 9% life, a weak Wi-Fi reading, a room not
+reaching setpoint — these are dashboard readings, not notifications. They are true most of the
+time, they resolve and re-fire on their own, and a phone that buzzes for them gets ignored when
+something real breaks. If you want a rule for one of them, put the number on a panel and colour it.
+
+* Severity is `critical` or the rule does not ship. `warning` and `info` rules go to the same
+  inbox as everything else, so in practice they are just noise with a label on it.
 * `alerts.json` is a JSON array of unified-alerting rules, in the shape the
   `/api/v1/provisioning/alert-rules` endpoint accepts.
 * Rule UIDs are readable and prefixed by device: `anker-soc-low-20`.
 * Set `folderUID` to the manifest's `folderUid` — the validator checks this.
 * Set `__dashboardUid__` and `__panelId__` in `annotations`, so a notification links to the panel
   that fired it.
-* Give every rule a `for` of at least a few minutes. Instant rules on polled cloud APIs flap.
+* Give every rule a `for` long enough to cover several consecutive bad evaluations — 10 minutes at
+  the 60s group interval is ten of them, and 20-30 minutes for anything that can flap. Instant
+  rules on polled cloud APIs fire on a single dropped sample.
 * Thresholds ship conservative. The user tightens them; you do not get to guess their tolerance.
 * **Omit `notification_settings`.** Rules then follow the user's default notification policy;
   hardcoding a receiver makes the whole file fail to import if that contact point does not exist,

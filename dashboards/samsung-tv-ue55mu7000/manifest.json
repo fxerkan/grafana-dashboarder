@@ -1,0 +1,43 @@
+{
+  "slug": "samsung-tv-ue55mu7000",
+  "name": "Samsung UE55MU7000 Television",
+  "summary": "Power state, viewing hours per day, volume, DLNA cast sessions and estimated energy for a Samsung smart TV, sourced from Home Assistant.",
+  "hardware": [
+    "Samsung UE55MU7000",
+    "Samsung MU / NU / RU series (2017-2019 Tizen)",
+    "any TV exposed through the samsungtv integration (volume and power panels)"
+  ],
+  "tags": [
+    "samsung",
+    "tv",
+    "media-player",
+    "energy",
+    "home-assistant",
+    "influxdb"
+  ],
+  "folderUid": "gd-samsung",
+  "folderTitle": "Samsung",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "media_player.tv_fxtv*, remote.tv_fxtv",
+      "producedBy": "Home Assistant InfluxDB integration + the built-in samsungtv integration; the second media_player is the TV's DLNA renderer"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Samsung UE55MU7000 - Television",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "samsung-ue55mu7000"
+    }
+  ],
+  "notes": "Measurements follow the name the TV reports over the network ('[TV]FxTV' here, so media_player.tv_fxtv). Substitute yours and run scripts/check-queries.py."
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "uid": "petkit-fountain-water-low",
+    "title": "Petkit fountain: water low",
+    "condition": "C",
+    "folderUID": "gd-petkit",
+    "ruleGroup": "petkit-fountain",
+    "for": "30m",
+    "annotations": {
+      "__dashboardUid__": "petkit-eversweet",
+      "__panelId__": "21",
+      "description": "The fountain is reporting low water. Refill it today: the pump is not designed to run dry and will burn out, and the cat stops drinking long before it does.",
+      "summary": "Petkit fountain: water low"
+    },
+    "labels": {
+      "severity": "critical",
+      "device": "petkit-eversweet"
+    },
+    "noDataState": "OK",
+    "execErrState": "OK",
+    "isPaused": false,
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "intervalMs": 60000,
+          "maxDataPoints": 43200,
+          "query": "SELECT last(\"value\") FROM \"binary_sensor.sebil_water_lack_warning\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0,
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "A"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "reducer": "last",
+          "type": "reduce"
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0,
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "B"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "refId": "C",
+          "type": "threshold"
+        }
+      }
+    ]
+  }
+]

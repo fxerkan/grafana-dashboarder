@@ -1,0 +1,60 @@
+{
+  "slug": "tapo-camera-fleet",
+  "name": "Camera Fleet (Tapo + Xiaomi)",
+  "summary": "Ping-based availability, round-trip latency and RTSP stream activity for a fleet of Tapo and Xiaomi cameras, sourced from Home Assistant.",
+  "hardware": [
+    "TP-Link Tapo C200",
+    "TP-Link Tapo C210",
+    "TP-Link Tapo C212",
+    "TP-Link Tapo C310 / C320WS",
+    "Xiaomi chuangmi.camera.046c04",
+    "any IP camera Home Assistant reaches over RTSP"
+  ],
+  "tags": [
+    "tapo",
+    "tp-link",
+    "xiaomi",
+    "camera",
+    "cctv",
+    "availability",
+    "ping",
+    "home-assistant",
+    "influxdb"
+  ],
+  "folderUid": "gd-tapo",
+  "folderTitle": "Tapo",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "binary_sensor.kamera_*_cevrimici, sensor.kamera_*_gecikme, camera.kamera_*, camera.chuangmi_*",
+      "producedBy": "Home Assistant InfluxDB integration + one `ping` config entry per camera - see collector/README.md"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Camera Fleet - Availability and Latency",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "tapo-cams"
+    }
+  ],
+  "alerts": {
+    "file": "alerts.json",
+    "intervalSeconds": 60,
+    "rules": [
+      "Camera Hol not answering for 20 minutes",
+      "Camera Salon not answering for 20 minutes",
+      "Camera Ofis not answering for 20 minutes",
+      "Camera Bahçe not answering for 20 minutes",
+      "Camera Balkon not answering for 20 minutes"
+    ]
+  },
+  "notes": "Availability comes from ICMP, not from the camera entity. Home Assistant's `generic` camera platform is stateless - it reports `idle` whether or not the camera answers - so a ping config entry per camera is what makes this measurable at all. See collector/README.md."
+}

@@ -1,0 +1,254 @@
+[
+  {
+    "uid": "deco-internet-down",
+    "title": "Deco: internet down",
+    "condition": "C",
+    "folderUID": "gd-tp-link",
+    "ruleGroup": "deco-availability",
+    "for": "10m",
+    "annotations": {
+      "__dashboardUid__": "deco-x50",
+      "__panelId__": "23",
+      "description": "The main Deco node has reported no WAN connection for 10 minutes. If you are reading this notification, it arrived over a channel that does not need the line - which is worth checking when you set the rule up.",
+      "summary": "Deco: internet down"
+    },
+    "labels": {
+      "severity": "critical",
+      "device": "deco-x50"
+    },
+    "noDataState": "OK",
+    "execErrState": "OK",
+    "isPaused": false,
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "intervalMs": 60000,
+          "maxDataPoints": 43200,
+          "query": "SELECT last(\"value\") FROM \"binary_sensor.hallway_deco_internet_online\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0,
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "A"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "reducer": "last",
+          "type": "reduce"
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  1,
+                  0
+                ],
+                "type": "lt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "B"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "refId": "C",
+          "type": "threshold"
+        }
+      }
+    ]
+  },
+  {
+    "uid": "deco-node-offline",
+    "title": "Deco: a mesh node has dropped",
+    "condition": "C",
+    "folderUID": "gd-tp-link",
+    "ruleGroup": "deco-availability",
+    "for": "20m",
+    "annotations": {
+      "__dashboardUid__": "deco-x50",
+      "__panelId__": "23",
+      "description": "The Ofis satellite has been off the mesh for 20 minutes. Its clients will have moved to the other node, so nothing looks broken from a phone - coverage in that part of the house is simply gone.",
+      "summary": "Deco: a mesh node has dropped"
+    },
+    "labels": {
+      "severity": "critical",
+      "device": "deco-x50"
+    },
+    "noDataState": "OK",
+    "execErrState": "OK",
+    "isPaused": false,
+    "data": [
+      {
+        "refId": "A",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "ha-influx",
+        "model": {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ha-influx"
+          },
+          "intervalMs": 60000,
+          "maxDataPoints": 43200,
+          "query": "SELECT last(\"value\") FROM \"binary_sensor.ofis_deco_deco_online\" WHERE time > now() - 30d GROUP BY time(1h) fill(previous)",
+          "rawQuery": true,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      },
+      {
+        "refId": "B",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0,
+                  0
+                ],
+                "type": "gt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "A"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "refId": "B",
+          "reducer": "last",
+          "type": "reduce"
+        }
+      },
+      {
+        "refId": "C",
+        "relativeTimeRange": {
+          "from": 2592000,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  1,
+                  0
+                ],
+                "type": "lt"
+              },
+              "operator": {
+                "type": "and"
+              },
+              "query": {
+                "params": [
+                  "B"
+                ]
+              },
+              "reducer": {
+                "params": [],
+                "type": "last"
+              },
+              "type": "query"
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "B",
+          "refId": "C",
+          "type": "threshold"
+        }
+      }
+    ]
+  }
+]

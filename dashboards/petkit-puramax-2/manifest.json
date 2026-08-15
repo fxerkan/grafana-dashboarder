@@ -1,0 +1,52 @@
+{
+  "slug": "petkit-puramax-2",
+  "name": "Petkit Puramax 2 Litter Box",
+  "summary": "Litter level and weight, consumable countdowns, visit frequency and duration, cat weight trend and every alarm the box raises, sourced from Home Assistant.",
+  "hardware": [
+    "Petkit Puramax 2 (T4)",
+    "Petkit Purobot Ultra (partial)",
+    "Petkit K3 spray unit",
+    "Petkit Purobot Max Pro (partial)"
+  ],
+  "tags": [
+    "petkit",
+    "litter-box",
+    "pet",
+    "cat",
+    "health",
+    "home-assistant",
+    "influxdb"
+  ],
+  "folderUid": "gd-petkit",
+  "folderTitle": "Petkit",
+  "grafanaMinVersion": "10.0.0",
+  "plugins": [],
+  "datasources": [
+    {
+      "uid": "ha-influx",
+      "name": "InfluxDB - homeassistant",
+      "type": "influxdb",
+      "queryLanguage": "InfluxQL",
+      "database": "homeassistant",
+      "measurement": "sensor.totolet_*, binary_sensor.totolet_*, switch.totolet_*, sensor.muezza_*",
+      "producedBy": "Home Assistant InfluxDB integration + the Petkit HACS integration (Jezza34000)"
+    }
+  ],
+  "variants": [
+    {
+      "id": "default",
+      "title": "Petkit Puramax 2 - Litter Box",
+      "audience": "everyone",
+      "file": "dashboard.json",
+      "dashboardUid": "petkit-puramax2"
+    }
+  ],
+  "alerts": {
+    "file": "alerts.json",
+    "intervalSeconds": 60,
+    "rules": [
+      "Frequent-use flag raised for 30 minutes (possible urinary blockage)"
+    ]
+  },
+  "notes": "Measurements follow the names the box and the cat were given in Home Assistant ('Totolet' and 'Müezza' here). The N60 odour sensor is deliberately not on the dashboard: it reads -1 when no N60 unit is fitted."
+}

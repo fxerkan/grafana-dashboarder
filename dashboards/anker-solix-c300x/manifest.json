@@ -2,8 +2,18 @@
   "slug": "anker-solix-c300x",
   "name": "Anker Solix C300X",
   "summary": "State of charge, power flow, input/output ports, temperature and runtime for an Anker Solix C300X portable power station, sourced from Home Assistant.",
-  "hardware": ["Anker Solix C300X", "Anker Solix C300 (partial)"],
-  "tags": ["anker", "solix", "power-station", "battery", "home-assistant", "influxdb"],
+  "hardware": [
+    "Anker Solix C300X",
+    "Anker Solix C300 (partial)"
+  ],
+  "tags": [
+    "anker",
+    "solix",
+    "power-station",
+    "battery",
+    "home-assistant",
+    "influxdb"
+  ],
   "folderUid": "gd-anker",
   "folderTitle": "Anker",
   "grafanaMinVersion": "10.0.0",
@@ -43,10 +53,8 @@
     "file": "alerts.json",
     "intervalSeconds": 60,
     "rules": [
-      "Battery below 50% (warning)",
-      "Battery below 20% (critical)",
-      "Temperature high (warning)",
-      "Temperature critical"
+      "Battery below 20% for 15 minutes",
+      "Battery temperature above 55 C for 10 minutes"
     ]
   }
 }
